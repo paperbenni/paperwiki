@@ -20,9 +20,27 @@ vim.fn.writefile({
 	}),
 }, usage_path)
 local captured
-require("fzf-lua").fzf_exec = function(entries, opts)
+local function capture(entries, opts)
+	if type(entries) == "function" then
+		local list, done = {}, false
+		entries(function(line)
+			if line == nil then
+				done = true
+			else
+				list[#list + 1] = line
+			end
+		end)
+		assert(
+			vim.wait(5000, function()
+				return done
+			end),
+			"tag indexing timed out"
+		)
+		entries = list
+	end
 	captured = { entries = entries, opts = opts }
 end
+require("fzf-lua").fzf_exec = capture
 require("paperwiki").tags()
 local order = {}
 for _, entry in ipairs(captured.entries) do

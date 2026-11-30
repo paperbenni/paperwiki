@@ -11,7 +11,8 @@ one directory.
 - **Note picker** over all markdown files in the wiki.
 - **Full-text search** across notes.
 - **Tag list** ordered by frecency (how often and how recently you opened a tag,
-  blended with how many notes use it), with an async preview of the matching
+  blended with how many notes use it). The picker opens immediately and streams
+  the index in while it is already visible, with an async preview of the matching
   lines grouped by note.
 - **Tag references picker** with aligned, colored file/line/match columns and
   the normal file preview.
