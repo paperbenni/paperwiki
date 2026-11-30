@@ -1,7 +1,8 @@
 # Getting started
 
 paperwiki turns a directory of markdown files into a wiki. It does not create
-or manage the notes themselves; you keep writing plain `.md` files.
+or manage the notes themselves; you keep writing plain `.md` files. The
+directory can be an existing Obsidian vault, with no import or conversion.
 
 ## Requirements
 
@@ -32,6 +33,11 @@ yourself:
 require("paperwiki").setup({ wiki_root = "~/wiki" })
 ```
 
+If you already have an Obsidian vault, use its path for `wiki_root`. The same
+files stay usable in Obsidian. See
+[Obsidian compatibility](./obsidian.md) for tags, wiki links, and daily-note
+setup.
+
 ## Create a note
 
 Create `~/wiki/hello.md`:
@@ -45,10 +51,26 @@ This is a note with a #demo tag and a [link](https://example.com).
 Open it in Neovim. If the buffer is markdown and its path is inside
 `wiki_root`, normal-mode `<Tab>` moves the cursor to the next link.
 
-## Bind the pickers
+## Commands and keymaps
 
-paperwiki does not impose global keymaps (the `<Tab>` link mapping is
-buffer-local). Bind the API in your config:
+`setup()` registers a single `:PaperWiki` command, so every picker and action
+is available without a keymap. The only mapping paperwiki installs itself is
+the buffer-local `<Tab>` link mapping.
+
+| Command | Description |
+| --- | --- |
+| `:PaperWiki` | Pick a note (same as `:PaperWiki notes`). |
+| `:PaperWiki notes` | Pick a note from the wiki. |
+| `:PaperWiki search` | Search the text of all notes. |
+| `:PaperWiki tags` | Pick a tag, ordered by frecency. |
+| `:PaperWiki tag [tag]` | List references to a tag; with no argument, uses the tag under the cursor. |
+| `:PaperWiki dailies` | Pick a daily note. |
+| `:PaperWiki daily [date]` | Open or create a daily note; defaults to today. |
+| `:PaperWiki calendar [date]` | Open the diary calendar. |
+| `:PaperWiki toggle` | Toggle markdown checkboxes on the current line or a visual range. |
+| `:PaperWiki help` | Open `:help paperwiki-commands`. |
+
+You can also bind the API functions in your config:
 
 ```lua
 local wiki = require("paperwiki")
@@ -62,20 +84,10 @@ vim.keymap.set("n", "<leader>wc", function()
 end, { desc = "Calendar" })
 ```
 
-Add commands if you prefer:
-
-```lua
-vim.api.nvim_create_user_command("WikiTags", function()
-  require("paperwiki").tags()
-end, { desc = "List wiki tags" })
-
-vim.api.nvim_create_user_command("WikiTag", function(opts)
-  require("paperwiki").tag_references(opts.args)
-end, { nargs = 1, desc = "References to a tag" })
-```
-
 ## Next steps
 
+- [Obsidian compatibility](./obsidian.md)
+- [Performance and large vaults](./performance.md)
 - [Configuration](./configuration.md)
 - [Notes and search](./notes.md)
 - [Tags](./tags.md)

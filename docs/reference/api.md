@@ -65,6 +65,24 @@ more than once. See [Configuration](../guide/configuration.md).
 | --- | --- |
 | `wiki.toggle_list_item(line1?, line2?)` | Toggle checkboxes on the current line or a range. |
 
+## Commands
+
+`setup()` registers a single `:PaperWiki` command with these subcommands:
+
+| Command | Function |
+| --- | --- |
+| `:PaperWiki` / `:PaperWiki notes` | `wiki.quick_switch()` |
+| `:PaperWiki search` | `wiki.search()` |
+| `:PaperWiki tags` | `wiki.tags()` |
+| `:PaperWiki tag [tag]` | `wiki.tag_references(tag)` (tag under the cursor when omitted) |
+| `:PaperWiki dailies` | `wiki.dailies()` |
+| `:PaperWiki daily [date]` | `wiki.open_daily(date)` (today when omitted) |
+| `:PaperWiki calendar [date]` | `wiki.calendar.open(date)` (today when omitted) |
+| `:PaperWiki toggle` | `wiki.toggle_list_item(line1, line2)` |
+| `:PaperWiki help` | Opens `:help paperwiki-commands`. |
+
+Subcommand completion is provided.
+
 ## Return values
 
 Picker functions schedule fzf-lua and do not return meaningful values.

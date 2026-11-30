@@ -16,12 +16,11 @@ vim.keymap.set("n", "<leader>wc", function()
 end, { desc = "Diary calendar" })
 ```
 
-And from a command:
+Or use the built-in command:
 
-```lua
-vim.api.nvim_create_user_command("Calendar", function(opts)
-  require("paperwiki").calendar.open(opts.args ~= "" and opts.args or nil)
-end, { nargs = "?" })
+```vim
+:PaperWiki calendar
+:PaperWiki calendar 2026-01-31
 ```
 
 ## Bindings

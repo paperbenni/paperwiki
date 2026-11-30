@@ -1,8 +1,8 @@
 # Keymaps and commands
 
 paperwiki installs one keymap by default: normal-mode `<Tab>` in markdown
-buffers inside `wiki_root` moves to the next link. Everything else is left to
-your configuration.
+buffers inside `wiki_root` moves to the next link. A single `:PaperWiki`
+command covers every picker and action, so no other mappings are required.
 
 ## Built-in
 
@@ -34,21 +34,23 @@ vim.keymap.set("n", "<leader>wc", function()
 end, { desc = "Calendar" })
 ```
 
-## Commands
+## The `:PaperWiki` command
 
-```lua
-vim.api.nvim_create_user_command("WikiTags", function()
-  require("paperwiki").tags()
-end, { desc = "List wiki tags" })
+The command is registered by `setup()`. Run `:PaperWiki help` to open the
+`paperwiki-commands` help section, or use:
 
-vim.api.nvim_create_user_command("WikiTag", function(opts)
-  require("paperwiki").tag_references(opts.args)
-end, { nargs = 1, desc = "References to a tag" })
-
-vim.api.nvim_create_user_command("Calendar", function(opts)
-  require("paperwiki").calendar.open(opts.args ~= "" and opts.args or nil)
-end, { nargs = "?", desc = "Diary calendar [YYYY-MM-DD]" })
-```
+| Command | Description |
+| --- | --- |
+| `:PaperWiki` | Pick a note (same as `:PaperWiki notes`). |
+| `:PaperWiki notes` | Pick a note from the wiki. |
+| `:PaperWiki search` | Search the text of all notes. |
+| `:PaperWiki tags` | Pick a tag, ordered by frecency. |
+| `:PaperWiki tag [tag]` | List references to a tag; with no argument, uses the tag under the cursor. |
+| `:PaperWiki dailies` | Pick a daily note. |
+| `:PaperWiki daily [date]` | Open or create a daily note; defaults to today. |
+| `:PaperWiki calendar [date]` | Open the diary calendar. |
+| `:PaperWiki toggle` | Toggle markdown checkboxes on the current line or a visual range. |
+| `:PaperWiki help` | Open `:help paperwiki-commands`. |
 
 ## Picker actions
 

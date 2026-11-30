@@ -1,13 +1,15 @@
 # Tags
 
-Open the tag picker with:
+Open the tag picker with `:PaperWiki tags`, or call:
 
 ```lua
 require("paperwiki").tags()
 ```
 
 The picker lists tags ordered by **frecency** and by how many notes carry the
-tag. It opens immediately; the index streams in asynchronously.
+tag. It opens immediately; the index is built asynchronously while the picker
+is visible. See [Performance](./performance.md) for how the cache keeps large
+vaults fast.
 
 ## Tag syntax
 
@@ -34,13 +36,16 @@ tags:
 ---
 ```
 
+These are the same inline and frontmatter tags used by Obsidian. See
+[Obsidian compatibility](./obsidian.md) for the full vault setup.
+
 ## Frecency
 
 Opening a tag records a usage event:
 
 - selecting it in the tag picker
 - pressing `<CR>` on `#tag` in a note
-- running `:WikiTag tag`
+- running `:PaperWiki tag tag`
 
 Usage decays with `tags.half_life_days` (14 by default). The list sorts by:
 

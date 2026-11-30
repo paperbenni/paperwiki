@@ -3,6 +3,14 @@
 paperwiki can toggle markdown checkboxes without relying on Vimwiki's
 markdown ftplugin.
 
+Use `:PaperWiki toggle` on the current line, or from Visual mode:
+
+```vim
+:'<,'>PaperWiki toggle
+```
+
+The same action is available as an API call:
+
 ```lua
 require("paperwiki").toggle_list_item()          -- current line
 require("paperwiki").toggle_list_item(line1, line2) -- range

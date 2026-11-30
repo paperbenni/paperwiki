@@ -14,6 +14,7 @@ The same content is split into these help tags:
 | `:help paperwiki` | Main manual |
 | `:help paperwiki-setup` | Setup and configuration |
 | `:help paperwiki-keymaps` | Keymaps and commands |
+| `:help paperwiki-commands` | The `:PaperWiki` subcommands |
 | `:help paperwiki-tags` | Tags and frecency |
 | `:help paperwiki-references` | Tag references picker |
 | `:help paperwiki-daily` | Daily notes |

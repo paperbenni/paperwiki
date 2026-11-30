@@ -1,25 +1,34 @@
 # paperwiki
 
 A small, plain-folder markdown wiki for Neovim, built on
-[fzf-lua](https://github.com/ibhagwan/fzf-lua).
+[fzf-lua](https://github.com/ibhagwan/fzf-lua). Use it with an existing
+Obsidian vault: the same plain markdown files, no import step.
 
 No database and no proprietary format: notes are ordinary markdown files under
 one directory.
 
 ## Features
 
+- **Obsidian-compatible vault**: use the same plain markdown files, inline
+  tags, YAML tags, and wiki links in Obsidian and Neovim. No import or
+  conversion.
+- **Fast on large wikis and slow devices**: an incremental tag cache, an async
+  tag index, and bounded previews keep huge vaults, slow storage, and Termux
+  usable.
 - **Note picker** over all markdown files in the wiki.
 - **Full-text search** across notes.
 - **Tag list** ordered by frecency (how often and how recently you opened a tag,
-  blended with how many notes use it). The picker opens immediately and streams
-  the index in while it is already visible, with an async preview of the matching
-  lines grouped by note.
+  blended with how many notes use it). The picker opens immediately while the
+  index is built asynchronously, with an async preview of the matching lines
+  grouped by note.
 - **Tag references picker** with aligned, colored file/line/match columns and
   the normal file preview.
 - **Daily notes** with a date picker and a full diary calendar.
 - **URL handling** for `http(s)://` and `file://` links, including `#L42` line
   anchors, usable from the `<CR>` mapping of your choice.
 - **Link navigation**: `<Tab>` in normal mode cycles through links in a wiki note.
+- **A `:PaperWiki` command** with subcommands for every picker and action,
+  usable without any keymaps.
 
 ## Documentation
 
@@ -96,22 +105,24 @@ paperwiki installs one buffer-local mapping: in a markdown buffer under
 `wiki_root`, normal-mode `<Tab>` moves to the next link. `prev_link()` is
 available for a backward mapping.
 
-All other features are exposed as commands, so no picker keymaps are
-installed:
+All other features are exposed through a single `:PaperWiki` command, so no
+picker keymaps are installed. Run `:PaperWiki help` for this list, or use:
 
 | Command | Description |
 | --- | --- |
-| `:PaperWikiNotes` | Pick a note from the wiki. |
-| `:PaperWikiSearch` | Search the text of all notes. |
-| `:PaperWikiTags` | Pick a tag, ordered by frecency. |
-| `:PaperWikiTag [tag]` | List references to a tag; with no argument, uses the tag under the cursor. |
-| `:PaperWikiDailies` | Pick a daily note. |
-| `:PaperWikiDaily [date]` | Open or create a daily note; defaults to today. |
-| `:PaperWikiCalendar [date]` | Open the diary calendar. |
-| `:PaperWikiToggle` | Toggle markdown checkboxes on the current line or a visual range. |
+| `:PaperWiki` | Pick a note (same as `:PaperWiki notes`). |
+| `:PaperWiki notes` | Pick a note from the wiki. |
+| `:PaperWiki search` | Search the text of all notes. |
+| `:PaperWiki tags` | Pick a tag, ordered by frecency. |
+| `:PaperWiki tag [tag]` | List references to a tag; with no argument, uses the tag under the cursor. |
+| `:PaperWiki dailies` | Pick a daily note. |
+| `:PaperWiki daily [date]` | Open or create a daily note; defaults to today. |
+| `:PaperWiki calendar [date]` | Open the diary calendar. |
+| `:PaperWiki toggle` | Toggle markdown checkboxes on the current line or a visual range. |
+| `:PaperWiki help` | Open the `paperwiki-commands` help section. |
 
-The commands are registered by `setup()`. Bind the underlying functions
-where they belong in your configuration:
+The command is registered by `setup()`. Bind the underlying functions where
+they belong in your configuration:
 
 ```lua
 vim.keymap.set("n", "<leader>ww", function() require("paperwiki").quick_switch() end)
@@ -154,8 +165,8 @@ tags:
 ---
 ```
 
-Opening a tag (by selecting it in `:WikiTag` or pressing Enter on it) records a
-usage event. The tag list ranks tags by:
+Opening a tag (by selecting it in `:PaperWiki tag` or pressing Enter on it)
+records a usage event. The tag list ranks tags by:
 
 ```text
 usage_weight * log(1 + decayed usage) + notes_weight * log(1 + note count)
@@ -265,4 +276,5 @@ The headless tests use fzf-lua (set `FZF_LUA_DIR` if it is not in Neovim's
 ```sh
 FZF_LUA_DIR=~/path/to/fzf-lua nvim --headless -u NONE -l tests/wiki_tags.lua
 TZ=Europe/Berlin nvim --headless -u NONE -l tests/calendar.lua
+nvim --headless -u NONE -l tests/commands.lua
 ```

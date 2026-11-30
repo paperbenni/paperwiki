@@ -8,7 +8,13 @@ Daily notes are ordinary markdown files:
 
 The directory and picker range are configurable.
 
+To share daily notes with Obsidian's Daily notes plugin, set `daily.dir` to
+the plugin's folder and use the `YYYY-MM-DD` date format in both. See
+[Obsidian compatibility](./obsidian.md).
+
 ## Open a daily note
+
+Use `:PaperWiki daily [date]`, or call:
 
 ```lua
 require("paperwiki").open_daily("2026-01-31")
@@ -32,6 +38,8 @@ require("paperwiki").daily_dates()
 ```
 
 ## Daily picker
+
+Run `:PaperWiki dailies`, or call:
 
 ```lua
 require("paperwiki").dailies()

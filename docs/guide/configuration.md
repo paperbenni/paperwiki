@@ -1,7 +1,9 @@
 # Configuration
 
 All options are defaults. Call `require("paperwiki").setup(opts)` to override
-them; nested tables are merged.
+them; nested tables are merged. To use an existing Obsidian vault, set
+`wiki_root` to the vault path; the files are used in place. See
+[Obsidian compatibility](./obsidian.md).
 
 ```lua
 require("paperwiki").setup({
@@ -71,7 +73,8 @@ Daily notes use `wiki_root/<daily.dir>/YYYY-MM-DD.md`.
 
 The cache is per wiki root. Notes are still enumerated on every run with
 `rg` or `fd`, so added and deleted notes are always detected; only unchanged
-notes are not read again.
+notes are not read again. For large vaults and slow devices, leave the cache
+enabled; see [Performance and large vaults](./performance.md).
 
 Deleting the usage file resets tag history. Deleting the cache file only
 forces the next index build to re-read notes.

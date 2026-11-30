@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   title: 'paperwiki',
-  description: 'A plain-folder markdown wiki for Neovim, built on fzf-lua.',
+  description: 'A fast plain-folder markdown wiki for Neovim, compatible with Obsidian vaults and built on fzf-lua.',
   base: '/paperwiki/',
   lastUpdated: true,
   srcExclude: ['public/**'],
@@ -18,6 +18,8 @@ export default defineConfig({
         text: 'Start here',
         items: [
           { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Obsidian compatibility', link: '/guide/obsidian' },
+          { text: 'Performance and large vaults', link: '/guide/performance' },
           { text: 'Configuration', link: '/guide/configuration' }
         ]
       },

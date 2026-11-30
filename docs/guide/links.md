@@ -54,6 +54,11 @@ Recognized link forms:
 - `<https://autolink>`
 - `![alt](image)`
 
+Obsidian-style wiki links such as `[[note|alias]]` are recognized for
+navigation. To follow them, use [mkdnflow](./mkdnflow.md) or a custom mapping;
+paperwiki only resolves `http(s)://` and `file://` links itself. See
+[Obsidian compatibility](./obsidian.md).
+
 Frontmatter, fenced code blocks, and inline code spans are skipped.
 
 The API also exposes backward navigation:

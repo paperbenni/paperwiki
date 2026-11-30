@@ -24,11 +24,15 @@ CONTENTS                                             *paperwiki-contents*
 1. INTRODUCTION                                      *paperwiki-introduction*
 
 paperwiki treats a directory of ordinary markdown files as a wiki. There is
-no database and no proprietary file format.
+no database and no proprietary file format. The same directory can be an
+Obsidian vault; paperwiki reads and writes the same files in place, with no
+import step.
 
 Online documentation: https://paperbenni.xyz/paperwiki/
 
 Features:
+  - Obsidian-compatible vaults: the same markdown, tags, and wiki links
+  - incremental tag cache for large vaults, slow storage, and Termux
   - note picker for all markdown files under the wiki root
   - full-text search
   - tag list ordered by frecency and note count
@@ -106,18 +110,36 @@ are merged with the defaults, so only changed values need to be supplied. >
   })
 <
 `setup()` may be called more than once. It also defines the calendar
-highlights and installs the built-in Tab link mapping described in
-|paperwiki-link-navigation|.
+highlights, installs the built-in Tab link mapping described in
+|paperwiki-link-navigation|, and registers the commands listed in
+|paperwiki-commands|.
 
 ==============================================================================
 5. KEYMAPS AND COMMANDS                              *paperwiki-keymaps*
+                                                     *paperwiki-commands*
 
 paperwiki installs only one keymap by itself: in normal mode, <Tab> cycles
 to the next link in a markdown buffer under 'wiki_root'. See
 |paperwiki-link-navigation|.
 
-All picker and calendar commands are functions, so they can be bound where
-they belong in your configuration. Example: >
+All picker and calendar actions are also available as subcommands of
+:PaperWiki, created by |paperwiki-setup|. Run :PaperWiki help for this list.
+
+  :PaperWiki                  pick a note (same as :PaperWiki notes)
+  :PaperWiki notes            pick a note
+  :PaperWiki search           search note contents
+  :PaperWiki tags             pick a tag
+  :PaperWiki tag [tag]        references to a tag; without an argument the
+                              tag under the cursor is used
+  :PaperWiki dailies          pick a daily note
+  :PaperWiki daily [date]     open/create a daily note (default: today)
+  :PaperWiki calendar [date]  open the diary calendar
+  :PaperWiki toggle           toggle checkboxes on the current line; in
+                              Visual mode use :'<,'>PaperWiki toggle
+  :PaperWiki help             open this section
+
+No picker keymaps are installed. The functions behind the commands can be
+bound where they belong in your configuration. Example: >
 
   local wiki = require("paperwiki")
 
@@ -126,15 +148,6 @@ they belong in your configuration. Example: >
   vim.keymap.set("n", "<leader>wt", wiki.dailies)
   vim.keymap.set("n", "<leader>wq", wiki.tags)
   vim.keymap.set("n", "<leader>wc", function() wiki.calendar.open() end)
-
-  vim.api.nvim_create_user_command("WikiTags", wiki.tags, {})
-  vim.api.nvim_create_user_command("WikiTag", function(opts)
-    wiki.tag_references(opts.args)
-  end, { nargs = 1 })
-
-  vim.api.nvim_create_user_command("Calendar", function(opts)
-    wiki.calendar.open(opts.args ~= "" and opts.args or nil)
-  end, { nargs = "?" })
 <
 The picker prompts and actions are intentionally not hard-coded to a
 particular leader key.
@@ -171,7 +184,9 @@ The tag list sorts by: >
   usage_weight * log(1 + decayed usage) + notes_weight * log(1 + note count)
 <
 The picker opens immediately and builds its index asynchronously in small
-slices. Entries stream in while the picker is already visible.
+slices, so Neovim stays responsive while it works. With `tags.cache` enabled
+(the default), notes whose stat fingerprint is unchanged are not read again;
+this keeps large vaults and slow storage responsive.
 
 Preview shows the matching lines grouped by note, with context, line numbers,
 and the matching tag highlighted. Reads are asynchronous and capped by the
@@ -193,7 +208,9 @@ Actions:
 ==============================================================================
 8. DAILY NOTES                                       *paperwiki-daily*
 
-Daily notes live in `wiki_root/daily.dir` as `YYYY-MM-DD.md`.
+Daily notes live in `wiki_root/daily.dir` as `YYYY-MM-DD.md`. To share them
+with Obsidian's Daily notes plugin, set `daily.dir` to the same folder and use
+the `YYYY-MM-DD` date format in Obsidian.
 
   `require("paperwiki").open_daily(date)` opens (and creates) a daily note.
   `require("paperwiki").daily_path(date)` returns its path.

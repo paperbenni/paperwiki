@@ -3,7 +3,8 @@
 paperwiki does not depend on
 [mkdnflow.nvim](https://github.com/jakewvincent/mkdnflow.nvim), but the two
 work well together. mkdnflow follows wiki-note links, while paperwiki handles
-URLs and tags.
+URLs and tags. This is also the usual way to follow `[[wiki links]]` in an
+Obsidian vault from Neovim.
 
 A typical `on_attach` for markdown buffers:
 
