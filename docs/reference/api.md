@@ -57,8 +57,8 @@ later calls only change the values you pass. See
 
 | Function | Description |
 | --- | --- |
-| `wiki.next_link()` | Move to the next link in the buffer. |
-| `wiki.prev_link()` | Move to the previous link in the buffer. |
+| `wiki.next_link()` | Move to the next link or tag in the buffer. |
+| `wiki.prev_link()` | Move to the previous link or tag in the buffer. |
 
 ## Markdown lists
 

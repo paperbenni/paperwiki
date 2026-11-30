@@ -2,6 +2,7 @@
 
 local config = require("paperwiki.config")
 local markdown = require("paperwiki.markdown")
+local tag_parser = require("paperwiki.tags.parser")
 
 local M = {}
 
@@ -352,6 +353,10 @@ local function line_links(line)
 		init = math.max(start + 1, stop + 1)
 	end
 
+	for _, tag in ipairs(tag_parser.line_tags(line)) do
+		found[#found + 1] = { start = tag.start, stop = tag.stop }
+	end
+
 	table.sort(found, function(a, b)
 		if a.start ~= b.start then
 			return a.start < b.start
@@ -450,7 +455,7 @@ function M.setup()
 		end
 		vim.keymap.set("n", "<Tab>", function()
 			M.next_link()
-		end, { buffer = buf, desc = "Next wiki link" })
+		end, { buffer = buf, desc = "Next wiki link or tag" })
 	end
 
 	vim.api.nvim_create_autocmd("FileType", {

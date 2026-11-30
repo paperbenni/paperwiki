@@ -8,7 +8,7 @@ command covers every picker and action, so no other mappings are required.
 
 | Context | Key | Action |
 | --- | --- | --- |
-| Wiki markdown, normal mode | `<Tab>` | Next link |
+| Wiki markdown, normal mode | `<Tab>` | Next link or tag |
 
 `<Tab>` is buffer-local and only applies to files under `wiki_root`.
 

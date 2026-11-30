@@ -147,6 +147,13 @@ local function frontmatter_tags(lines, last_line)
 	return out
 end
 
+---Find tags in one line, ignoring inline code spans.
+---@param line string
+---@return { tag: string, start: integer, stop: integer }[]
+function M.line_tags(line)
+	return inline_tags(markdown.blank_inline_code(line))
+end
+
 ---Extract all tag occurrences from a markdown buffer/file.
 local function lines_tags(lines, file)
 	local out = {}
@@ -164,7 +171,7 @@ local function lines_tags(lines, file)
 		if markdown.is_fence(line) then
 			in_fence = not in_fence
 		elseif not in_fence then
-			for _, tag in ipairs(inline_tags(markdown.blank_inline_code(line))) do
+			for _, tag in ipairs(M.line_tags(line)) do
 				tag.lnum = i
 				tag.file = file
 				tag.source = "inline"
@@ -236,7 +243,7 @@ function M.tag_at_cursor()
 		return
 	end
 
-	for _, tag in ipairs(inline_tags(markdown.blank_inline_code(lines[row]))) do
+	for _, tag in ipairs(M.line_tags(lines[row])) do
 		if col >= tag.start and col <= tag.stop then
 			return tag.tag
 		end

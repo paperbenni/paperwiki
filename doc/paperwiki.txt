@@ -272,7 +272,8 @@ If you use mkdnflow for wiki-note links, compose the helpers with its
 11. LINK NAVIGATION                                  *paperwiki-link-navigation*
 
 In a markdown buffer under 'wiki_root', <Tab> in normal mode moves the cursor
-to the next link. Navigation wraps at the end of the buffer.
+to the next link or tag. Navigation wraps at the end of the buffer. Pressing
+<CR> on a tag opens the tag references picker.
 
 Recognized links:
   - `[text](destination)`
@@ -280,6 +281,7 @@ Recognized links:
   - `[text][reference]`
   - `<https://autolink>`
   - bare `https://` and `file://` URLs
+  - `#tag`
   - `![alt](image)`
 
 Frontmatter, fenced code blocks, and inline code spans are skipped.
@@ -326,8 +328,8 @@ All functions are available from `require("paperwiki")`:
   open_url(url)                    open a supported URL
   open_file_url(url)               open a file:// URL
   open_url_at_cursor()             open the URL under the cursor
-  next_link()                      move to the next link
-  prev_link()                      move to the previous link
+  next_link()                      move to the next link or tag
+  prev_link()                      move to the previous link or tag
   toggle_list_item(line1?,line2?)  toggle markdown checkboxes
 
 ==============================================================================

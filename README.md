@@ -26,7 +26,7 @@ one directory.
 - **Daily notes** with a date picker and a full diary calendar.
 - **URL handling** for `http(s)://` and `file://` links, including `#L42` line
   anchors, usable from the `<CR>` mapping of your choice.
-- **Link navigation**: `<Tab>` in normal mode cycles through links in a wiki note.
+- **Link and tag navigation**: `<Tab>` in normal mode cycles through links and tags in a wiki note.
 - **A `:PaperWiki` command** with subcommands for every picker and action,
   usable without any keymaps.
 

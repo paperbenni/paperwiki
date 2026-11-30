@@ -44,7 +44,8 @@ To also follow wiki notes with mkdnflow, see
 ## Link navigation with Tab
 
 In a markdown buffer inside `wiki_root`, normal-mode `<Tab>` moves to the next
-link and wraps at the end of the buffer.
+link or tag and wraps at the end of the buffer. Press `<CR>` on a tag to open
+the tag references picker.
 
 Recognized link forms:
 
@@ -53,6 +54,7 @@ Recognized link forms:
 - `[text][reference]`
 - `<https://autolink>`
 - bare `https://` and `file://` URLs
+- `#tag`
 - `![alt](image)`
 
 Obsidian-style wiki links such as `[[note|alias]]` are recognized for

@@ -18,7 +18,7 @@ end
 
 local buf = new_markdown(root .. "/note.md", {
 	"intro [md](https://example.com) and [[Wiki Note]]",
-	"`[code](https://code.example)` and text",
+	"`[code](https://code.example) #notatag` and text",
 	"<https://auto.example>",
 	"[ref][id]",
 	"```",
@@ -27,6 +27,9 @@ local buf = new_markdown(root .. "/note.md", {
 	"![image](https://img.example)",
 	"- https://bare.example/path?q=1",
 	"- file:///tmp/example.md",
+	"text #project here",
+	"#fff is not a tag",
+	"# heading",
 })
 
 -- The buffer-local Tab mapping is installed inside the wiki root.
@@ -48,6 +51,8 @@ local md_col = line1:find("[md]", 1, true) - 1
 local wiki_col = line1:find("[[", 1, true) - 1
 local line8 = api.nvim_buf_get_lines(buf, 7, 8, false)[1]
 assert(line8:find("![image]", 1, true) == 1, "test setup")
+local line11 = api.nvim_buf_get_lines(buf, 10, 11, false)[1]
+local tag_col = line11:find("#project", 1, true) - 1
 
 -- Forward order: line 1 inline, wiki link, autolink, reference link, image.
 api.nvim_win_set_cursor(0, { 1, 0 })
@@ -66,11 +71,16 @@ expect_cursor(9, 2, "bare URL")
 assert(wiki.next_link())
 expect_cursor(10, 2, "bare file URL")
 assert(wiki.next_link())
+expect_cursor(11, tag_col, "tag")
+assert(wiki.tag_at_cursor() == "project", "tag under cursor should be project")
+assert(wiki.next_link())
 expect_cursor(1, md_col, "wrap forward")
 
 -- Backward order wraps too.
 assert(wiki.prev_link())
-expect_cursor(10, 2, "wrap backward")
+expect_cursor(11, tag_col, "wrap backward to tag")
+assert(wiki.prev_link())
+expect_cursor(10, 2, "previous bare file URL")
 assert(wiki.prev_link())
 expect_cursor(9, 2, "previous bare URL")
 assert(wiki.prev_link())
