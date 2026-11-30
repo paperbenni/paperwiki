@@ -1,5 +1,7 @@
 # paperwiki
 
+[![Tests](https://github.com/paperbenni/paperwiki/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/paperbenni/paperwiki/actions/workflows/test.yml)
+
 A small, plain-folder markdown wiki for Neovim, built on
 [fzf-lua](https://github.com/ibhagwan/fzf-lua). Use it with an existing
 Obsidian vault: the same plain markdown files, no import step.
@@ -277,7 +279,8 @@ MIT
 ## Tests
 
 The headless tests use fzf-lua (set `FZF_LUA_DIR` if it is not in Neovim's
-`stdpath("data")/lazy/fzf-lua`):
+`stdpath("data")/lazy/fzf-lua`). CI runs the same suite on Neovim 0.11 and
+stable:
 
 ```sh
 FZF_LUA_DIR=~/path/to/fzf-lua nvim --headless -u NONE -l tests/wiki_tags.lua
