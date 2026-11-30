@@ -3,7 +3,7 @@
 local config = require("paperwiki.config")
 local usage = require("paperwiki.tags.usage")
 
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 local M = {}
 
 local function recent_file_first(a, b)

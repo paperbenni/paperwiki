@@ -39,7 +39,7 @@ one directory.
 
 ## Requirements
 
-- Neovim 0.11 or newer
+- Neovim 0.12 or newer
 - [fzf-lua](https://github.com/ibhagwan/fzf-lua)
 - `rg` or `fd` for tag indexing (`rg` is preferred)
 - `rg` or `grep` for fzf-lua's full-text search
@@ -279,7 +279,7 @@ MIT
 ## Tests
 
 The headless tests use fzf-lua (set `FZF_LUA_DIR` if it is not in Neovim's
-`stdpath("data")/lazy/fzf-lua`). CI runs the same suite on Neovim 0.11 and
+`stdpath("data")/lazy/fzf-lua`). CI runs the same suite on Neovim 0.12 and
 stable:
 
 ```sh

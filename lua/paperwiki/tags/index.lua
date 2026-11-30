@@ -10,7 +10,7 @@
 local config = require("paperwiki.config")
 local parser = require("paperwiki.tags.parser")
 
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 
 local M = {}
 

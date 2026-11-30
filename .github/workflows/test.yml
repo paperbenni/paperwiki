@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         neovim:
-          - v0.11.7 # keep in sync with the minimum version in README.md
+          - v0.12.0 # keep in sync with the minimum version in README.md
           - stable
     env:
       FZF_LUA_DIR: ${{ github.workspace }}/fzf-lua

@@ -6,7 +6,7 @@ directory can be an existing Obsidian vault, with no import or conversion.
 
 ## Requirements
 
-- Neovim 0.11 or newer
+- Neovim 0.12 or newer
 - [fzf-lua](https://github.com/ibhagwan/fzf-lua)
 - `ripgrep` or `grep`, and optionally `fd`, as used by fzf-lua
 
