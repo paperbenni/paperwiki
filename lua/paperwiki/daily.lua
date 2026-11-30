@@ -3,6 +3,21 @@ local config = require("paperwiki.config")
 
 local M = {}
 
+---Whether a string is a real calendar date in YYYY-MM-DD format.
+---@param date string
+---@return boolean
+function M.valid_date(date)
+	if type(date) ~= "string" then
+		return false
+	end
+	local year, month, day = date:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
+	if not year then
+		return false
+	end
+	local ts = os.time({ year = tonumber(year), month = tonumber(month), day = tonumber(day), hour = 12 })
+	return os.date("%Y-%m-%d", ts) == date
+end
+
 ---Open (and create, if needed) the daily note for a date.
 ---@param date? string Date in YYYY-MM-DD format, defaults to today.
 function M.open_daily(date)
