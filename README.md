@@ -90,18 +90,17 @@ vim.keymap.set("n", "<leader>wt", function() require("paperwiki").dailies() end)
 vim.keymap.set("n", "<leader>wq", function() require("paperwiki").tags() end)
 vim.keymap.set("n", "<leader>wc", function() require("paperwiki").calendar.open() end)
 
--- Toggle a markdown checkbox (normal mode: current line, visual mode: range).
-vim.api.nvim_create_user_command("PaperWikiToggleList", function(opts)
-  require("paperwiki").toggle_list_item(opts.line1, opts.line2)
-end, { range = true, desc = "Toggle markdown list item" })
-
+-- Toggle a markdown checkbox (normal: current line, visual: selection).
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = "markdown",
+  pattern = { "markdown", "vimwiki" },
   callback = function(args)
-    vim.keymap.set("n", "<C-Space>", "<Cmd>PaperWikiToggleList<CR>",
-      { buffer = args.buf, desc = "Toggle list item" })
-    vim.keymap.set("v", "<C-Space>", ":<C-u>'<,'>PaperWikiToggleList<CR>",
-      { buffer = args.buf, desc = "Toggle list item" })
+    vim.keymap.set({ "n", "v" }, "<C-Space>", function()
+      local visual = vim.fn.mode():find("^[vV\22]") ~= nil
+      require("paperwiki").toggle_list_item(
+        visual and vim.fn.line("v") or nil,
+        visual and vim.fn.line(".") or nil
+      )
+    end, { buffer = args.buf, desc = "Toggle list item" })
   end,
 })
 
