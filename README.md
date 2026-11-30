@@ -19,6 +19,12 @@ one directory.
 - **Daily notes** with a date picker and a full diary calendar.
 - **URL handling** for `http(s)://` and `file://` links, including `#L42` line
   anchors, usable from the `<CR>` mapping of your choice.
+- **Link navigation**: `<Tab>` in normal mode cycles through links in a wiki note.
+
+## Documentation
+
+- Website: <https://paperbenni.xyz/paperwiki/>
+- Neovim: `:help paperwiki` (API, configuration, and every picker binding)
 
 ## Requirements
 
@@ -86,8 +92,26 @@ require("paperwiki").setup({
 
 ## Keymaps and commands
 
-paperwiki does not create global keymaps or commands. Bind the API where it
-belongs in your config:
+paperwiki installs one buffer-local mapping: in a markdown buffer under
+`wiki_root`, normal-mode `<Tab>` moves to the next link. `prev_link()` is
+available for a backward mapping.
+
+All other features are exposed as commands, so no picker keymaps are
+installed:
+
+| Command | Description |
+| --- | --- |
+| `:PaperWikiNotes` | Pick a note from the wiki. |
+| `:PaperWikiSearch` | Search the text of all notes. |
+| `:PaperWikiTags` | Pick a tag, ordered by frecency. |
+| `:PaperWikiTag [tag]` | List references to a tag; with no argument, uses the tag under the cursor. |
+| `:PaperWikiDailies` | Pick a daily note. |
+| `:PaperWikiDaily [date]` | Open or create a daily note; defaults to today. |
+| `:PaperWikiCalendar [date]` | Open the diary calendar. |
+| `:PaperWikiToggle` | Toggle markdown checkboxes on the current line or a visual range. |
+
+The commands are registered by `setup()`. Bind the underlying functions
+where they belong in your configuration:
 
 ```lua
 vim.keymap.set("n", "<leader>ww", function() require("paperwiki").quick_switch() end)
@@ -109,18 +133,6 @@ vim.api.nvim_create_autocmd("FileType", {
     end, { buffer = args.buf, desc = "Toggle list item" })
   end,
 })
-
-vim.api.nvim_create_user_command("WikiTags", function()
-  require("paperwiki").tags()
-end, { desc = "List wiki tags" })
-
-vim.api.nvim_create_user_command("WikiTag", function(opts)
-  require("paperwiki").tag_references(opts.args)
-end, { nargs = 1, desc = "List references to a wiki tag" })
-
-vim.api.nvim_create_user_command("Calendar", function(opts)
-  require("paperwiki").calendar.open(opts.args ~= "" and opts.args or nil)
-end, { nargs = "?", desc = "Diary calendar [YYYY-MM-DD]" })
 ```
 
 ## Tags
@@ -159,6 +171,17 @@ storage (e.g. Android's FUSE-backed shared storage), where reading a few
 thousand notes can take several seconds. Set `tags.cache = false` to always
 rebuild.
 
+## Link navigation
+
+In markdown files inside the wiki, `<Tab>` in normal mode cycles to the next
+link and wraps at the end of the buffer. It understands inline links, wiki
+links, reference links, autolinks, and images, and skips frontmatter and code.
+
+```lua
+require("paperwiki").next_link()
+require("paperwiki").prev_link() -- bind this to <S-Tab> if you want it
+```
+
 ## API
 
 ```lua
@@ -182,6 +205,9 @@ wiki.url_at_cursor()
 wiki.open_url(url)
 wiki.open_file_url(url)
 wiki.open_url_at_cursor()
+
+wiki.next_link()
+wiki.prev_link()
 
 wiki.toggle_list_item() -- current line
 wiki.toggle_list_item(line1, line2) -- visual range
@@ -211,6 +237,21 @@ on_attach = function(bufnr)
   end, { buffer = bufnr, desc = "Follow URL/tag/link (or default <CR>)" })
 end
 ```
+
+## Development
+
+```sh
+just install      # copy lua/ and doc/ into lazy.nvim's paperwiki clone
+just test         # run all headless tests
+just check        # stylua --check
+just docs         # VitePress dev server
+just docs-build   # build the docs site
+```
+
+`just install` writes into lazy.nvim's managed clone and regenerates help
+tags. It is meant for local development: `:Lazy update paperwiki` overwrites
+those files with the pinned commit. Set `PAPERWIKI_LAZY_DIR` if the plugin is
+installed somewhere else.
 
 ## License
 

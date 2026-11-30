@@ -1,0 +1,73 @@
+# API
+
+All functions are available from the main module:
+
+```lua
+local wiki = require("paperwiki")
+```
+
+## Setup
+
+### `wiki.setup(opts)`
+
+Configure paperwiki. Nested tables are merged with the defaults. Safe to call
+more than once. See [Configuration](../guide/configuration.md).
+
+## Notes and search
+
+| Function | Description |
+| --- | --- |
+| `wiki.quick_switch()` | Open the note picker. |
+| `wiki.search()` | Full-text search across markdown notes. |
+
+## Tags
+
+| Function | Description |
+| --- | --- |
+| `wiki.tags()` | Open the tag picker. |
+| `wiki.tag_references(tag)` | Show occurrences of a tag. |
+| `wiki.tag_at_cursor()` | Return the tag under the cursor, or `nil`. |
+
+## Daily notes
+
+| Function | Description |
+| --- | --- |
+| `wiki.open_daily(date?)` | Open or create a daily note. Defaults to today. |
+| `wiki.daily_path(date)` | Return the path of a daily note. |
+| `wiki.daily_dates()` | Return existing daily dates, sorted. |
+| `wiki.dailies()` | Open the daily note picker. |
+
+## Calendar
+
+| Function | Description |
+| --- | --- |
+| `wiki.calendar.open(date?)` | Open the diary calendar. Defaults to today. |
+
+## Links
+
+| Function | Description |
+| --- | --- |
+| `wiki.url_at_cursor()` | Return the supported URL under the cursor, or `nil`. |
+| `wiki.open_url(url)` | Open an `http(s)://` or `file://` URL. |
+| `wiki.open_file_url(url)` | Open a `file://` URL as a buffer with line anchors. |
+| `wiki.open_url_at_cursor()` | Handle the URL under the cursor; returns `true` when handled. |
+
+## Link navigation
+
+| Function | Description |
+| --- | --- |
+| `wiki.next_link()` | Move to the next link in the buffer. |
+| `wiki.prev_link()` | Move to the previous link in the buffer. |
+
+## Markdown lists
+
+| Function | Description |
+| --- | --- |
+| `wiki.toggle_list_item(line1?, line2?)` | Toggle checkboxes on the current line or a range. |
+
+## Return values
+
+Picker functions schedule fzf-lua and do not return meaningful values.
+`tag_at_cursor()` and `url_at_cursor()` return a string or `nil`.
+`open_url_at_cursor()` returns a boolean. `next_link()`, `prev_link()`, and
+`toggle_list_item()` return whether anything changed or moved.

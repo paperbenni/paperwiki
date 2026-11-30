@@ -1,0 +1,89 @@
+# Tags
+
+Open the tag picker with:
+
+```lua
+require("paperwiki").tags()
+```
+
+The picker lists tags ordered by **frecency** and by how many notes carry the
+tag. It opens immediately; the index streams in asynchronously.
+
+## Tag syntax
+
+Inline tags are written as `#tag`:
+
+```markdown
+#project ideas for #paperwiki
+```
+
+A tag must start a line or be preceded by whitespace. The allowed characters
+are letters, digits, `_`, `-`, and `/`; Unicode letters are allowed. Hex colors
+such as `#fff` are not tags. Tags inside inline code spans and fenced code
+blocks are ignored.
+
+Frontmatter tags are also supported:
+
+```yaml
+---
+tags: [project, reading]
+# or:
+tags:
+  - project
+  - reading
+---
+```
+
+## Frecency
+
+Opening a tag records a usage event:
+
+- selecting it in the tag picker
+- pressing `<CR>` on `#tag` in a note
+- running `:WikiTag tag`
+
+Usage decays with `tags.half_life_days` (14 by default). The list sorts by:
+
+```text
+usage_weight * log(1 + decayed usage) + notes_weight * log(1 + note count)
+```
+
+See [Configuration](./configuration.md) for weights and the state path.
+
+## Preview
+
+The tag preview is built asynchronously and grouped by note:
+
+- note count, mention count, open count, and last-used age
+- most recently modified notes first
+- matching lines with two lines of context by default
+- line numbers and the matching tag highlighted
+- limits for files, matches, and line length
+
+## References
+
+```lua
+require("paperwiki").tag_references("project")
+```
+
+Shows every occurrence of the tag, with an aligned path, `line:column`, and
+the matching line. The built-in file preview shows the note at the match.
+
+Picker actions:
+
+| Key | Action |
+| --- | --- |
+| `<CR>` | Open at the match |
+| `Ctrl-s` | Open in a split |
+| `Ctrl-v` | Open in a vertical split |
+| `Ctrl-t` | Open in a tab |
+
+## Tag under the cursor
+
+```lua
+local tag = require("paperwiki").tag_at_cursor()
+```
+
+Returns the tag under the cursor, or `nil`. This is useful in a custom `<CR>`
+mapping, for example together with
+[mkdnflow](./mkdnflow.md).

@@ -1,0 +1,331 @@
+*paperwiki.txt*                 Plain-folder markdown wiki for Neovim
+*paperwiki*
+
+==============================================================================
+CONTENTS                                             *paperwiki-contents*
+
+  1. Introduction................................|paperwiki-introduction|
+  2. Requirements................................|paperwiki-requirements|
+  3. Installation................................|paperwiki-installation|
+  4. Setup and configuration.....................|paperwiki-setup|
+  5. Keymaps and commands........................|paperwiki-keymaps|
+  6. Tags........................................|paperwiki-tags|
+  7. Tag references..............................|paperwiki-references|
+  8. Daily notes.................................|paperwiki-daily|
+  9. Calendar....................................|paperwiki-calendar|
+  10. Link handling..............................|paperwiki-links|
+  11. Link navigation............................|paperwiki-link-navigation|
+  12. Markdown lists.............................|paperwiki-lists|
+  13. API........................................|paperwiki-api|
+  14. Events and autocmds........................|paperwiki-events|
+  15. License....................................|paperwiki-license|
+
+==============================================================================
+1. INTRODUCTION                                      *paperwiki-introduction*
+
+paperwiki treats a directory of ordinary markdown files as a wiki. There is
+no database and no proprietary file format.
+
+Online documentation: https://paperbenni.xyz/paperwiki/
+
+Features:
+  - note picker for all markdown files under the wiki root
+  - full-text search
+  - tag list ordered by frecency and note count
+  - async tag preview grouped by note
+  - tag references picker with aligned, colored columns
+  - daily notes and a diary calendar
+  - http(s):// and file:// link handling with line anchors
+  - Tab navigation between links in a note
+  - markdown checkbox toggling
+
+==============================================================================
+2. REQUIREMENTS                                      *paperwiki-requirements*
+
+  - Neovim 0.11 or newer
+  - fzf-lua (https://github.com/ibhagwan/fzf-lua)
+  - ripgrep or grep, and optionally fd, as used by fzf-lua
+
+==============================================================================
+3. INSTALLATION                                      *paperwiki-installation*
+
+With lazy.nvim: >
+
+  {
+    "paperbenni/paperwiki",
+    dependencies = { "ibhagwan/fzf-lua" },
+    opts = {
+      wiki_root = "~/wiki",
+    },
+  }
+<
+With another plugin manager, put the repository on 'runtimepath' and call
+|paperwiki-setup| yourself.
+
+==============================================================================
+4. SETUP AND CONFIGURATION                           *paperwiki-setup*
+                                                     *paperwiki-config*
+
+Call `require("paperwiki").setup(opts)` to configure paperwiki. Nested tables
+are merged with the defaults, so only changed values need to be supplied. >
+
+  require("paperwiki").setup({
+    wiki_root = "~/wiki",  -- expanded; trailing slashes are removed
+
+    daily = {
+      dir = "diary",       -- wiki_root/diary/YYYY-MM-DD.md
+      range = 14,          -- daily picker shows +/- 14 days
+    },
+
+    tags = {
+      -- Reuse parsed notes while their stat fingerprint is unchanged.
+      cache = true,
+      -- Defaults to stdpath("cache") .. "/paperwiki/tags-<root hash>.json"
+      cache_path = nil,
+
+      -- Defaults to stdpath("state") .. "/paperwiki-tags.json"
+      usage_path = nil,
+
+      -- Frecency score halving time, in days.
+      half_life_days = 14,
+
+      ranking = {
+        usage = 2.5,       -- weight of log(1 + decayed usage)
+        notes = 1.0,       -- weight of log(1 + note count)
+      },
+
+      preview = {
+        context = 2,       -- context lines around each match
+        max_files = 25,
+        max_matches = 40,
+        max_per_file = 5,
+        max_bytes = 2 * 1024 * 1024,
+        max_line = 400,
+      },
+    },
+  })
+<
+`setup()` may be called more than once. It also defines the calendar
+highlights and installs the built-in Tab link mapping described in
+|paperwiki-link-navigation|.
+
+==============================================================================
+5. KEYMAPS AND COMMANDS                              *paperwiki-keymaps*
+
+paperwiki installs only one keymap by itself: in normal mode, <Tab> cycles
+to the next link in a markdown buffer under 'wiki_root'. See
+|paperwiki-link-navigation|.
+
+All picker and calendar commands are functions, so they can be bound where
+they belong in your configuration. Example: >
+
+  local wiki = require("paperwiki")
+
+  vim.keymap.set("n", "<leader>ww", wiki.quick_switch)
+  vim.keymap.set("n", "<leader>ws", wiki.search)
+  vim.keymap.set("n", "<leader>wt", wiki.dailies)
+  vim.keymap.set("n", "<leader>wq", wiki.tags)
+  vim.keymap.set("n", "<leader>wc", function() wiki.calendar.open() end)
+
+  vim.api.nvim_create_user_command("WikiTags", wiki.tags, {})
+  vim.api.nvim_create_user_command("WikiTag", function(opts)
+    wiki.tag_references(opts.args)
+  end, { nargs = 1 })
+
+  vim.api.nvim_create_user_command("Calendar", function(opts)
+    wiki.calendar.open(opts.args ~= "" and opts.args or nil)
+  end, { nargs = "?" })
+<
+The picker prompts and actions are intentionally not hard-coded to a
+particular leader key.
+
+==============================================================================
+6. TAGS                                              *paperwiki-tags*
+                                                     *paperwiki-tag-syntax*
+
+Inline tags are written as `#tag`. A tag must start a line or be preceded by
+whitespace. Tag characters are letters, digits, `_`, `-`, and `/`; Unicode
+letters are allowed. A hex color such as `#fff` is not a tag.
+
+Tags inside inline code spans and fenced code blocks are ignored.
+
+Frontmatter tags are also recognized: >
+
+  ---
+  tags: [project, reading]
+  # or:
+  tags:
+    - project
+    - reading
+  ---
+<
+`require("paperwiki").tags()` opens the tag picker.
+
+                                                     *paperwiki-frecency*
+Opening a tag (selecting it in the tag picker or pressing <CR> on it in a
+note) records a usage event. Usage decays with `tags.half_life_days`, so
+recently used tags rise and stale favourites fade.
+
+The tag list sorts by: >
+
+  usage_weight * log(1 + decayed usage) + notes_weight * log(1 + note count)
+<
+The picker opens immediately and builds its index asynchronously in small
+slices. Entries stream in while the picker is already visible.
+
+Preview shows the matching lines grouped by note, with context, line numbers,
+and the matching tag highlighted. Reads are asynchronous and capped by the
+`tags.preview` limits.
+
+==============================================================================
+7. TAG REFERENCES                                    *paperwiki-references*
+
+`require("paperwiki").tag_references(tag)` opens a picker with every
+occurrence of a tag. Entries show an aligned path, line:column, and the
+matching line. The standard fzf-lua file preview is used.
+
+Actions:
+  <CR>       open the note at the match
+  <C-s>      open in a split
+  <C-v>      open in a vertical split
+  <C-t>      open in a tab
+
+==============================================================================
+8. DAILY NOTES                                       *paperwiki-daily*
+
+Daily notes live in `wiki_root/daily.dir` as `YYYY-MM-DD.md`.
+
+  `require("paperwiki").open_daily(date)` opens (and creates) a daily note.
+  `require("paperwiki").daily_path(date)` returns its path.
+  `require("paperwiki").daily_dates()` returns existing dates sorted.
+  `require("paperwiki").dailies()` opens the date picker.
+
+The daily picker shows `daily.range` days before and after today. Pressing
+<CR> opens a note; <C-g> opens the calendar.
+
+==============================================================================
+9. CALENDAR                                          *paperwiki-calendar*
+
+`require("paperwiki").calendar.open(date)` opens the diary calendar. With no
+argument it starts at today. Invalid dates are rejected.
+
+Calendar bindings include:
+  h/l, Left/Right      previous/next day
+  k/j, Up/Down         previous/next week
+  [ / ]                previous/next month
+  { / }                previous/next year
+  <C-u>/<C-d>          browse past/future
+  t                    jump to today
+  g                    go to a date
+  p/n                  previous/next existing diary note
+  <C-y>/<C-e>          scroll the preview
+  <CR>                 open/create the daily note
+  <C-s>/<C-v>/<C-t>    open in split/vsplit/tab
+  D                    daily note picker
+  q / <Esc>            close
+  ?                    toggle the binding help
+
+The calendar is part of paperwiki; it does not require a separate calendar
+plugin.
+
+==============================================================================
+10. LINK HANDLING                                    *paperwiki-links*
+
+paperwiki provides link helpers for use from your own <CR> mapping: >
+
+  local wiki = require("paperwiki")
+
+  wiki.open_url_at_cursor()  -- true when a link was handled
+  wiki.url_at_cursor()       -- URL under the cursor, or nil
+  wiki.open_url(url)         -- http(s):// via vim.ui.open, file:// as buffer
+  wiki.open_file_url(url)    -- file:// with #L42 line anchors
+<
+`open_url_at_cursor()` understands:
+  - http(s):// and file:// links
+  - markdown links and wiki links in treesitter
+  - bare URLs
+  - code spans/blocks and YAML frontmatter are ignored
+
+If you use mkdnflow for wiki-note links, compose the helpers with its
+`links.getLinkUnderCursor()`; see the README for a complete <CR> example.
+
+==============================================================================
+11. LINK NAVIGATION                                  *paperwiki-link-navigation*
+
+In a markdown buffer under 'wiki_root', <Tab> in normal mode moves the cursor
+to the next link. Navigation wraps at the end of the buffer.
+
+Recognized links:
+  - `[text](destination)`
+  - `[[wiki link]]`
+  - `[text][reference]`
+  - `<https://autolink>`
+  - `![alt](image)`
+
+Frontmatter, fenced code blocks, and inline code spans are skipped.
+
+The API also exposes backward navigation: >
+
+  require("paperwiki").next_link()
+  require("paperwiki").prev_link()
+<
+<Shift-Tab> is not mapped by default; bind `prev_link()` if you want it.
+
+==============================================================================
+12. MARKDOWN LISTS                                   *paperwiki-lists*
+
+`require("paperwiki").toggle_list_item()` toggles markdown checkboxes on the
+current line. `toggle_list_item(first, last)` works on a range.
+
+Behavior:
+  - plain list item        -> `[ ]`
+  - `[ ]`                  -> `[X]`
+  - `[x]` or `[X]`         -> `[ ]`
+  - `[-]`                  -> `[X]`
+
+Indentation, bullets (`-`, `*`, `+`, `1.`, `1)`) and spacing are preserved.
+Non-list lines are left alone.
+
+==============================================================================
+13. API                                              *paperwiki-api*
+
+All functions are available from `require("paperwiki")`:
+
+  setup(opts)                      configure paperwiki
+  quick_switch()                   note picker
+  search()                         full-text search
+  dailies()                        daily note picker
+  tags()                           tag picker
+  tag_references(tag)              occurrences of a tag
+  tag_at_cursor()                  tag under the cursor, or nil
+  open_daily(date)                 open/create a daily note
+  daily_path(date)                 daily note path
+  daily_dates()                    existing daily dates
+  calendar.open(date?)             diary calendar
+  url_at_cursor()                  URL under the cursor, or nil
+  open_url(url)                    open a supported URL
+  open_file_url(url)               open a file:// URL
+  open_url_at_cursor()             open the URL under the cursor
+  next_link()                      move to the next link
+  prev_link()                      move to the previous link
+  toggle_list_item(line1?,line2?)  toggle markdown checkboxes
+
+==============================================================================
+14. EVENTS AND AUTOCMDS                              *paperwiki-events*
+
+|paperwiki-setup| creates an augroup named `PaperWikiLinks`. It listens for
+`FileType markdown`, and when the buffer path is inside 'wiki_root' it adds
+the buffer-local normal-mode <Tab> mapping.
+
+The tag index is built on demand; there is no background file watcher. With
+`tags.cache = true`, parsed references and stat fingerprints are cached in
+`stdpath("cache")`, and unchanged notes are not read again. Notes are still
+enumerated on each run so additions and deletions are seen. The usage file is
+read when the tag picker opens and written when a tag is opened.
+
+==============================================================================
+15. LICENSE                                          *paperwiki-license*
+
+MIT. See the LICENSE file in the repository.
+
+vim:tw=78:ts=8:ft=help:norl:
