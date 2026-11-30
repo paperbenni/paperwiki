@@ -16,15 +16,7 @@ local function stamp(year, month, day)
 end
 
 local function parse(date)
-	if type(date) ~= "string" then
-		return nil
-	end
-	local y, m, d = date:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
-	if not y then
-		return nil
-	end
-	local ts = stamp(tonumber(y), tonumber(m), tonumber(d))
-	return os.date("%Y-%m-%d", ts) == date and ts or nil
+	return daily.parse_date(date)
 end
 
 local function date_of(ts)
@@ -183,7 +175,7 @@ local function refresh(s)
 	for _, buf in ipairs(api.nvim_list_bufs()) do
 		if api.nvim_buf_is_loaded(buf) then
 			local path = api.nvim_buf_get_name(buf)
-			local date = vim.fs.basename(path):match("^(%d%d%d%d%-%d%d%-%d%d)%.md$")
+			local date = daily.date_from_filename(vim.fs.basename(path))
 			if date and vim.fs.dirname(path) == dir then
 				if not s.notes[date] then
 					if s.dates == s.disk_dates then
@@ -459,7 +451,7 @@ function M.open(date)
 		return
 	end
 	local current = api.nvim_buf_get_name(0)
-	local note_date = vim.fs.basename(current):match("^(%d%d%d%d%-%d%d%-%d%d)%.md$")
+	local note_date = daily.date_from_filename(vim.fs.basename(current))
 	local s = {
 		origin = api.nvim_get_current_win(),
 		selected = selected or parse(note_date) or parse(os.date("%Y-%m-%d")),

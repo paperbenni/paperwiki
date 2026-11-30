@@ -41,7 +41,7 @@ local options = vim.deepcopy(defaults)
 local resolved_root
 
 function M.setup(opts)
-	options = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts or {})
+	options = vim.tbl_deep_extend("force", options, opts or {})
 	resolved_root = nil
 end
 

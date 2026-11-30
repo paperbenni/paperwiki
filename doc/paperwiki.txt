@@ -71,7 +71,8 @@ With another plugin manager, put the repository on 'runtimepath' and call
                                                      *paperwiki-config*
 
 Call `require("paperwiki").setup(opts)` to configure paperwiki. Nested tables
-are merged with the defaults, so only changed values need to be supplied. >
+are merged into the active configuration, so later calls only change the
+values you supply. >
 
   require("paperwiki").setup({
     wiki_root = "~/wiki",  -- expanded; trailing slashes are removed
@@ -213,6 +214,7 @@ with Obsidian's Daily notes plugin, set `daily.dir` to the same folder and use
 the `YYYY-MM-DD` date format in Obsidian.
 
   `require("paperwiki").open_daily(date)` opens (and creates) a daily note.
+  Invalid dates are rejected with a warning and return false.
   `require("paperwiki").daily_path(date)` returns its path.
   `require("paperwiki").daily_dates()` returns existing dates sorted.
   `require("paperwiki").dailies()` opens the date picker.
@@ -277,6 +279,7 @@ Recognized links:
   - `[[wiki link]]`
   - `[text][reference]`
   - `<https://autolink>`
+  - bare `https://` and `file://` URLs
   - `![alt](image)`
 
 Frontmatter, fenced code blocks, and inline code spans are skipped.

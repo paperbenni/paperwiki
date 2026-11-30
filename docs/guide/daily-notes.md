@@ -21,7 +21,8 @@ require("paperwiki").open_daily("2026-01-31")
 require("paperwiki").open_daily() -- today
 ```
 
-The directory is created if needed.
+The directory is created if needed. Invalid dates are rejected with a warning
+and return `false`.
 
 `daily_path(date)` returns the path without opening it:
 

@@ -123,6 +123,29 @@ local function next_url_start(line, init)
 	return http or file
 end
 
+---Return the last byte of a bare URL starting at `start`.
+---This is the single boundary policy shared by opening and navigation.
+local function bare_url_span(line, start)
+	local i, depth = start, 0
+	while i <= #line do
+		local char = line:sub(i, i)
+		if char:match("%s") then
+			break
+		elseif char == "(" then
+			depth = depth + 1
+		elseif char == ")" then
+			if depth == 0 then
+				break
+			end
+			depth = depth - 1
+		elseif URL_STOP_CHARS[char] then
+			break
+		end
+		i = i + 1
+	end
+	return i - 1
+end
+
 ---Find a bare URL under the cursor. `col` is a 1-based byte column.
 local function bare_url_at_cursor(line, col)
 	local init = 1
@@ -132,26 +155,7 @@ local function bare_url_at_cursor(line, col)
 			return nil
 		end
 
-		local i = start
-		local depth = 0
-		while i <= #line do
-			local char = line:sub(i, i)
-			if char:match("%s") then
-				break
-			elseif char == "(" then
-				depth = depth + 1
-			elseif char == ")" then
-				if depth == 0 then
-					break
-				end
-				depth = depth - 1
-			elseif URL_STOP_CHARS[char] then
-				break
-			end
-			i = i + 1
-		end
-
-		local url = clean_url(line:sub(start, i - 1))
+		local url = clean_url(line:sub(start, bare_url_span(line, start)))
 		if url ~= "" and col >= start and col <= start + #url - 1 then
 			return url
 		end
@@ -306,12 +310,17 @@ end
 
 -- Link navigation -----------------------------------------------------------
 
+-- Navigation only needs link starts, so it uses this line scanner. Opening
+-- uses treesitter to resolve destinations. Bare URL boundaries are shared
+-- with bare_url_at_cursor() so the two paths cannot drift.
 local LINK_PATTERNS = {
 	"%!%[.-%]%b()", -- ![alt](image)
 	"%[%[.-%]%]", -- [[wiki link]]
 	"%[.-%]%b()", -- [text](destination)
 	"%[.-%]%[.-%]", -- [text][reference]
 	"<[%w+.-]+://[^>]+>", -- <https://autolink>
+	-- Bare URLs use next_url_start()/bare_url_span(), the same policy as
+	-- opening links, so navigation and <CR> cannot drift apart.
 }
 
 ---Find link starts on one line, ignoring inline code spans.
@@ -331,6 +340,18 @@ local function line_links(line)
 			init = last + 1
 		end
 	end
+
+	local init = 1
+	while true do
+		local start = next_url_start(masked, init)
+		if not start then
+			break
+		end
+		local stop = bare_url_span(masked, start)
+		found[#found + 1] = { start = start, stop = stop }
+		init = math.max(start + 1, stop + 1)
+	end
+
 	table.sort(found, function(a, b)
 		if a.start ~= b.start then
 			return a.start < b.start

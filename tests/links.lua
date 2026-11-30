@@ -25,6 +25,8 @@ local buf = new_markdown(root .. "/note.md", {
 	"[fenced](https://fenced.example)",
 	"```",
 	"![image](https://img.example)",
+	"- https://bare.example/path?q=1",
+	"- file:///tmp/example.md",
 })
 
 -- The buffer-local Tab mapping is installed inside the wiki root.
@@ -60,11 +62,19 @@ expect_cursor(4, 0, "reference link")
 assert(wiki.next_link())
 expect_cursor(8, 0, "image link")
 assert(wiki.next_link())
+expect_cursor(9, 2, "bare URL")
+assert(wiki.next_link())
+expect_cursor(10, 2, "bare file URL")
+assert(wiki.next_link())
 expect_cursor(1, md_col, "wrap forward")
 
 -- Backward order wraps too.
 assert(wiki.prev_link())
-expect_cursor(8, 0, "wrap backward")
+expect_cursor(10, 2, "wrap backward")
+assert(wiki.prev_link())
+expect_cursor(9, 2, "previous bare URL")
+assert(wiki.prev_link())
+expect_cursor(8, 0, "previous image")
 assert(wiki.prev_link())
 expect_cursor(4, 0, "previous reference link")
 

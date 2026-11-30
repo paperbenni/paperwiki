@@ -10,8 +10,9 @@ local wiki = require("paperwiki")
 
 ### `wiki.setup(opts)`
 
-Configure paperwiki. Nested tables are merged with the defaults. Safe to call
-more than once. See [Configuration](../guide/configuration.md).
+Configure paperwiki. Nested tables are merged into the active configuration;
+later calls only change the values you pass. See
+[Configuration](../guide/configuration.md).
 
 ## Notes and search
 
@@ -32,7 +33,7 @@ more than once. See [Configuration](../guide/configuration.md).
 
 | Function | Description |
 | --- | --- |
-| `wiki.open_daily(date?)` | Open or create a daily note. Defaults to today. |
+| `wiki.open_daily(date?)` | Open or create a daily note. Defaults to today; invalid dates return `false`. |
 | `wiki.daily_path(date)` | Return the path of a daily note. |
 | `wiki.daily_dates()` | Return existing daily dates, sorted. |
 | `wiki.dailies()` | Open the daily note picker. |

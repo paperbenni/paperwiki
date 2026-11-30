@@ -52,6 +52,7 @@ Recognized link forms:
 - `[[wiki link]]`
 - `[text][reference]`
 - `<https://autolink>`
+- bare `https://` and `file://` URLs
 - `![alt](image)`
 
 Obsidian-style wiki links such as `[[note|alias]]` are recognized for

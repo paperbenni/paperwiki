@@ -1,7 +1,8 @@
 # Configuration
 
 All options are defaults. Call `require("paperwiki").setup(opts)` to override
-them; nested tables are merged. To use an existing Obsidian vault, set
+them; nested tables are merged into the active configuration, so later calls
+only change the values you pass. To use an existing Obsidian vault, set
 `wiki_root` to the vault path; the files are used in place. See
 [Obsidian compatibility](./obsidian.md).
 
