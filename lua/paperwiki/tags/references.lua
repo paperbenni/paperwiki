@@ -1,7 +1,7 @@
 -- Tag references picker.
 
 local config = require("paperwiki.config")
-local parser = require("paperwiki.tags.parser")
+local index_builder = require("paperwiki.tags.index")
 local usage = require("paperwiki.tags.usage")
 
 local M = {}
@@ -25,7 +25,7 @@ end
 function M.show(tag, index)
 	tag = tag:gsub("^#", ""):lower()
 	local root = config.root()
-	index = index or parser.build_index(root)
+	index = index or index_builder.build_index(root)
 	local entry = index[tag]
 	if not entry then
 		vim.notify("No references to #" .. tag, vim.log.levels.INFO)

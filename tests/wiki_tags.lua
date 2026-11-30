@@ -1,5 +1,7 @@
 -- Run: nvim --headless -u NONE -l tests/wiki_tags.lua
 vim.opt.rtp:prepend(vim.fn.getcwd())
+
+assert(vim.fn.executable("rg") == 1 or vim.fn.executable("fd") == 1, "tags tests require rg or fd")
 local fzf_dir = os.getenv("FZF_LUA_DIR") or (vim.fn.stdpath("data") .. "/lazy/fzf-lua")
 if vim.fn.isdirectory(fzf_dir) == 1 then
 	vim.opt.rtp:prepend(fzf_dir)
@@ -7,8 +9,12 @@ end
 
 local root = vim.fn.tempname() .. "-wiki"
 local usage_path = vim.fn.tempname() .. "-tags.json"
+local cache_path = vim.fn.tempname() .. "-index.json"
 vim.fn.mkdir(root, "p")
-require("paperwiki").setup({ wiki_root = root, tags = { usage_path = usage_path } })
+require("paperwiki").setup({
+	wiki_root = root,
+	tags = { usage_path = usage_path, cache_path = cache_path },
+})
 
 local function write(rel, lines)
 	local path = root .. "/" .. rel

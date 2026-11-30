@@ -217,37 +217,28 @@ local function lines_tags(lines, file)
 	return out
 end
 
-local function add_file(index, file, prefix)
-	local rel = file:sub(#prefix + 1)
-	if rel:match("^%.[^/]+/") or rel:match("/%.[^/]+/") then
-		return
-	end
+---Read and parse one note. Returns nil when the file cannot be read.
+---@param file string
+---@return table[]?
+function M.file_tags(file)
 	local ok, lines = pcall(vim.fn.readfile, file)
-	if not ok then
-		return
+	if not ok or not lines then
+		return nil
 	end
-	local mtime = vim.fn.getftime(file)
-	for _, tag in ipairs(lines_tags(lines, file)) do
-		local entry = index[tag.tag]
-		if not entry then
-			entry = { tag = tag.tag, refs = {}, files = {} }
-			index[tag.tag] = entry
-		end
-		entry.refs[#entry.refs + 1] = tag
-		entry.files[file] = mtime
+	local parsed, refs = pcall(lines_tags, lines, file)
+	if not parsed then
+		return nil
 	end
+	return refs
 end
 
 ---Build the tag index for a wiki root.
+---Kept for callers of the old parser API; the implementation lives in the
+---cached index module.
 ---@param root string
 ---@return table<string, { tag: string, refs: table[], files: table<string, number> }>
 function M.build_index(root)
-	local index = {}
-	local prefix = root .. "/"
-	for _, file in ipairs(vim.fn.globpath(root, "**/*.md", false, true)) do
-		add_file(index, file, prefix)
-	end
-	return index
+	return require("paperwiki.tags.index").build_index(root)
 end
 
 ---Build the tag index in small slices so the picker can stay responsive.
@@ -255,26 +246,7 @@ end
 ---@param cb fun(index: table)
 ---@param cancelled? fun(): boolean
 function M.build_index_async(root, cb, cancelled)
-	local index = {}
-	local prefix = root .. "/"
-	local files = vim.fn.globpath(root, "**/*.md", false, true)
-	local i = 1
-	local function step()
-		if cancelled and cancelled() then
-			return
-		end
-		local deadline = vim.uv.hrtime() + 8 * 1000000
-		while i <= #files and vim.uv.hrtime() < deadline do
-			add_file(index, files[i], prefix)
-			i = i + 1
-		end
-		if i <= #files then
-			vim.schedule(step)
-		else
-			cb(index)
-		end
-	end
-	vim.schedule(step)
+	return require("paperwiki.tags.index").build_index_async(root, cb, cancelled)
 end
 
 ---Return the tag name under the cursor, if any.

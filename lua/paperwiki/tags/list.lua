@@ -1,7 +1,7 @@
 -- Tags picker, ordered by frecency and note count.
 
 local config = require("paperwiki.config")
-local parser = require("paperwiki.tags.parser")
+local index_builder = require("paperwiki.tags.index")
 local usage = require("paperwiki.tags.usage")
 local preview = require("paperwiki.tags.preview")
 local references = require("paperwiki.tags.references")
@@ -69,7 +69,7 @@ function M.show()
 	end
 
 	local function contents(on_write)
-		parser.build_index_async(root, function(built)
+		index_builder.build_index_async(root, function(built)
 			if my_generation ~= generation then
 				return
 			end

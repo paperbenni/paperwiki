@@ -24,7 +24,8 @@ one directory.
 
 - Neovim 0.11 or newer
 - [fzf-lua](https://github.com/ibhagwan/fzf-lua)
-- `rg` or `grep`, and optionally `fd` (whichever fzf-lua uses)
+- `rg` or `fd` for tag indexing (`rg` is preferred)
+- `rg` or `grep` for fzf-lua's full-text search
 
 ## Installation
 
@@ -59,6 +60,10 @@ require("paperwiki").setup({
   },
 
   tags = {
+    -- Persist the parsed index between runs; only changed notes are re-read.
+    cache = true,
+    -- Defaults to stdpath("cache") .. "/paperwiki/tags-<root hash>.json"
+    cache_path = nil,
     -- Defaults to stdpath("state") .. "/paperwiki-tags.json"
     usage_path = nil,
     -- Frecency halving time. Scores are recorded when you open a tag.
@@ -146,6 +151,13 @@ usage_weight * log(1 + decayed usage) + notes_weight * log(1 + note count)
 
 Usage decays with the configured half-life, so recent tags rise and stale
 favourites fade.
+
+The parsed index is cached (`tags.cache`). Notes are enumerated with `rg` or
+`fd` on every run, so added and deleted notes are always seen, but notes whose
+stat fingerprint did not change are not read again. This matters on slow
+storage (e.g. Android's FUSE-backed shared storage), where reading a few
+thousand notes can take several seconds. Set `tags.cache = false` to always
+rebuild.
 
 ## API
 

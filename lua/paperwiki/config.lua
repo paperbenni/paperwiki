@@ -14,6 +14,10 @@ local defaults = {
 	},
 
 	tags = {
+		-- Persist the parsed index and reuse it while notes are unchanged.
+		cache = true,
+		-- Defaults to stdpath("cache") .. "/paperwiki/tags-<root hash>.json".
+		cache_path = nil,
 		-- Tag usage/frecency state. Defaults to
 		-- stdpath("state") .. "/paperwiki-tags.json".
 		usage_path = nil,
