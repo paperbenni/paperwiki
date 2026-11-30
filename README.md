@@ -21,7 +21,7 @@ one directory.
 
 ## Requirements
 
-- Neovim 0.10 or newer
+- Neovim 0.11 or newer
 - [fzf-lua](https://github.com/ibhagwan/fzf-lua)
 - `rg` or `grep`, and optionally `fd` (whichever fzf-lua uses)
 
@@ -185,3 +185,13 @@ end
 ## License
 
 MIT
+
+## Tests
+
+The headless tests use fzf-lua (set `FZF_LUA_DIR` if it is not in Neovim's
+`stdpath("data")/lazy/fzf-lua`):
+
+```sh
+FZF_LUA_DIR=~/path/to/fzf-lua nvim --headless -u NONE -l tests/wiki_tags.lua
+TZ=Europe/Berlin nvim --headless -u NONE -l tests/calendar.lua
+```
