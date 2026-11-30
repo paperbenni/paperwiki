@@ -1,3 +1,5 @@
+local markdown = require("paperwiki.markdown")
+
 local M = {}
 
 local function has_letter(tag)
@@ -59,49 +61,6 @@ local function inline_tags(line)
 		end
 	end
 	return tags
-end
-
----Replace inline code spans with NUL bytes so their contents are not
----mistaken for tags. The length is preserved for column positions.
-local function blank_inline_code(line)
-	local out = {}
-	local i, n = 1, #line
-	while i <= n do
-		if line:sub(i, i) == "`" then
-			local j = i
-			while j <= n and line:sub(j, j) == "`" do
-				j = j + 1
-			end
-			local close_start, close_end = line:find(string.rep("`", j - i), j, true)
-			if close_start then
-				out[#out + 1] = string.rep("\0", close_end - i + 1)
-				i = close_end + 1
-			else
-				out[#out + 1] = line:sub(i)
-				break
-			end
-		else
-			out[#out + 1] = line:sub(i, i)
-			i = i + 1
-		end
-	end
-	return table.concat(out)
-end
-
-local function is_fence(line)
-	return line:match("^%s*```") ~= nil or line:match("^%s*~~~") ~= nil
-end
-
-local function frontmatter_end(lines)
-	if not lines[1] or not lines[1]:match("^%-%-%-%s*$") then
-		return 0
-	end
-	for i = 2, #lines do
-		if lines[i]:match("^%-%-%-%s*$") or lines[i]:match("^%.%.%.%s*$") then
-			return i
-		end
-	end
-	return 0
 end
 
 local function trim_span(line, start_col, end_col)
@@ -191,7 +150,7 @@ end
 ---Extract all tag occurrences from a markdown buffer/file.
 local function lines_tags(lines, file)
 	local out = {}
-	local fm_end = frontmatter_end(lines)
+	local fm_end = markdown.frontmatter_end(lines)
 
 	for _, tag in ipairs(frontmatter_tags(lines, fm_end)) do
 		tag.file = file
@@ -202,10 +161,10 @@ local function lines_tags(lines, file)
 	local in_fence = false
 	for i = fm_end + 1, #lines do
 		local line = lines[i]
-		if is_fence(line) then
+		if markdown.is_fence(line) then
 			in_fence = not in_fence
 		elseif not in_fence then
-			for _, tag in ipairs(inline_tags(blank_inline_code(line))) do
+			for _, tag in ipairs(inline_tags(markdown.blank_inline_code(line))) do
 				tag.lnum = i
 				tag.file = file
 				tag.source = "inline"
@@ -254,7 +213,7 @@ function M.tag_at_cursor()
 	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
 	col = col + 1
 	local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-	local fm_end = frontmatter_end(lines)
+	local fm_end = markdown.frontmatter_end(lines)
 
 	if row <= fm_end then
 		for _, tag in ipairs(frontmatter_tags(lines, fm_end)) do
@@ -269,15 +228,15 @@ function M.tag_at_cursor()
 	-- without running the full tag extraction over the whole buffer.
 	local in_fence = false
 	for i = fm_end + 1, row - 1 do
-		if is_fence(lines[i]) then
+		if markdown.is_fence(lines[i]) then
 			in_fence = not in_fence
 		end
 	end
-	if in_fence or is_fence(lines[row]) then
+	if in_fence or markdown.is_fence(lines[row]) then
 		return
 	end
 
-	for _, tag in ipairs(inline_tags(blank_inline_code(lines[row]))) do
+	for _, tag in ipairs(inline_tags(markdown.blank_inline_code(lines[row]))) do
 		if col >= tag.start and col <= tag.stop then
 			return tag.tag
 		end

@@ -1,5 +1,8 @@
 -- URL and file link handling.
 
+local config = require("paperwiki.config")
+local markdown = require("paperwiki.markdown")
+
 local M = {}
 
 local URL_PATTERN = "[Hh][Tt][Tt][Pp][Ss]?://"
@@ -299,6 +302,149 @@ function M.open_url_at_cursor()
 	end
 	M.open_url(url)
 	return true
+end
+
+-- Link navigation -----------------------------------------------------------
+
+local LINK_PATTERNS = {
+	"%!%[.-%]%b()", -- ![alt](image)
+	"%[%[.-%]%]", -- [[wiki link]]
+	"%[.-%]%b()", -- [text](destination)
+	"%[.-%]%[.-%]", -- [text][reference]
+	"<[%w+.-]+://[^>]+>", -- <https://autolink>
+}
+
+---Find link starts on one line, ignoring inline code spans.
+---@param line string
+---@return { start: integer, stop: integer }[]
+local function line_links(line)
+	local masked = markdown.blank_inline_code(line)
+	local found = {}
+	for _, pattern in ipairs(LINK_PATTERNS) do
+		local init = 1
+		while true do
+			local first, last = masked:find(pattern, init)
+			if not first then
+				break
+			end
+			found[#found + 1] = { start = first, stop = last }
+			init = last + 1
+		end
+	end
+	table.sort(found, function(a, b)
+		if a.start ~= b.start then
+			return a.start < b.start
+		end
+		return a.stop > b.stop
+	end)
+
+	-- A pattern can match inside another one (for example the `[alt](src)`
+	-- part of an image). Keep the outermost match.
+	local links, last_stop = {}, 0
+	for _, span in ipairs(found) do
+		if span.start > last_stop then
+			links[#links + 1] = span
+			last_stop = span.stop
+		end
+	end
+	return links
+end
+
+---Collect link starts in buffer order, skipping frontmatter and code blocks.
+---@param bufnr? integer
+---@return { lnum: integer, col: integer }[]
+local function collect_links(bufnr)
+	local lines = vim.api.nvim_buf_get_lines(bufnr or 0, 0, -1, false)
+	local fm_end = markdown.frontmatter_end(lines)
+	local links = {}
+	local in_fence = false
+	for i = fm_end + 1, #lines do
+		local line = lines[i]
+		if markdown.is_fence(line) then
+			in_fence = not in_fence
+		elseif not in_fence then
+			for _, span in ipairs(line_links(line)) do
+				links[#links + 1] = { lnum = i, col = span.start }
+			end
+		end
+	end
+	return links
+end
+
+---Move the cursor to the next/previous link, wrapping at the ends.
+---@param direction integer 1 for forward, -1 for backward
+---@return boolean moved
+local function jump_link(direction)
+	local links = collect_links(0)
+	if #links == 0 then
+		return false
+	end
+
+	local cursor = vim.api.nvim_win_get_cursor(0)
+	local row, col = cursor[1], cursor[2] + 1
+	local target
+	if direction > 0 then
+		for _, link in ipairs(links) do
+			if link.lnum > row or (link.lnum == row and link.col > col) then
+				target = link
+				break
+			end
+		end
+		target = target or links[1]
+	else
+		for i = #links, 1, -1 do
+			local link = links[i]
+			if link.lnum < row or (link.lnum == row and link.col < col) then
+				target = link
+				break
+			end
+		end
+		target = target or links[#links]
+	end
+
+	vim.api.nvim_win_set_cursor(0, { target.lnum, target.col - 1 })
+	return true
+end
+
+---Move to the next link in the current markdown buffer.
+---@return boolean moved
+function M.next_link()
+	return jump_link(1)
+end
+
+---Move to the previous link in the current markdown buffer.
+---@return boolean moved
+function M.prev_link()
+	return jump_link(-1)
+end
+
+---Install the wiki-markdown `<Tab>` link navigation mapping.
+function M.setup()
+	local group = vim.api.nvim_create_augroup("PaperWikiLinks", { clear = true })
+
+	local function attach(buf)
+		local path = vim.api.nvim_buf_get_name(buf)
+		if path == "" or not config.contains(path) then
+			return
+		end
+		vim.keymap.set("n", "<Tab>", function()
+			M.next_link()
+		end, { buffer = buf, desc = "Next wiki link" })
+	end
+
+	vim.api.nvim_create_autocmd("FileType", {
+		group = group,
+		pattern = "markdown",
+		callback = function(args)
+			attach(args.buf)
+		end,
+	})
+
+	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+		if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype == "markdown" then
+			attach(buf)
+		end
+	end
 end
 
 return M

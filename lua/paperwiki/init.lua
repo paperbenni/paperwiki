@@ -6,6 +6,7 @@ local daily = require("paperwiki.daily")
 local pickers = require("paperwiki.pickers")
 local calendar = require("paperwiki.calendar")
 local list = require("paperwiki.list")
+local commands = require("paperwiki.commands")
 
 local M = {}
 
@@ -14,6 +15,8 @@ local M = {}
 function M.setup(opts)
 	config.setup(opts)
 	calendar.setup()
+	links.setup()
+	commands.setup()
 end
 
 -- Tags
@@ -26,6 +29,8 @@ M.url_at_cursor = links.url_at_cursor
 M.open_file_url = links.open_file_url
 M.open_url = links.open_url
 M.open_url_at_cursor = links.open_url_at_cursor
+M.next_link = links.next_link
+M.prev_link = links.prev_link
 
 -- Daily notes
 M.open_daily = daily.open_daily

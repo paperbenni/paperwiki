@@ -77,4 +77,13 @@ function M.relative(path, root)
 	return path
 end
 
+---Whether a filesystem path is inside the wiki root.
+---@param path string
+---@return boolean
+function M.contains(path)
+	local root = M.root()
+	path = vim.fs.normalize(path)
+	return path == root or path:sub(1, #root + 1) == root .. "/"
+end
+
 return M
