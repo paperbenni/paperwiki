@@ -79,7 +79,7 @@ function M.show()
 			ready = true
 			local entries = make_entries()
 			local ok, win = pcall(fzf.utils.fzf_winobj)
-			if ok and win then
+			if ok and win and win.winopts and win.winopts.title == " Wiki tags · indexing… " then
 				pcall(function()
 					win:update_main_title((" Wiki tags (%d) "):format(#entries))
 				end)
