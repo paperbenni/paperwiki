@@ -21,7 +21,8 @@ wiki.open_file_url(url)
 - markdown links and wiki links through treesitter
 - bare URLs
 
-Links inside code spans/blocks and YAML frontmatter are ignored.
+Links inside code spans/blocks, HTML comments, and YAML frontmatter are
+ignored.
 
 A typical `<CR>` mapping:
 
@@ -62,7 +63,8 @@ navigation. To follow them, use [mkdnflow](./mkdnflow.md) or a custom mapping;
 paperwiki only resolves `http(s)://` and `file://` links itself. See
 [Obsidian compatibility](./obsidian.md).
 
-Frontmatter, fenced code blocks, and inline code spans are skipped.
+Frontmatter, inline code, fenced and indented code blocks, HTML comments, and
+link reference definitions are skipped.
 
 The API also exposes backward navigation:
 

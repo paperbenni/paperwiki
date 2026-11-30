@@ -14,7 +14,7 @@ local uv = vim.uv or vim.loop
 
 local M = {}
 
-local CACHE_VERSION = 3
+local CACHE_VERSION = 4
 local SLICE_NS = 8 * 1000000
 
 -- Parallel directory walkers, in order of preference. A plain readdir loop

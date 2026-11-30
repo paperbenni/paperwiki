@@ -150,8 +150,9 @@ vim.api.nvim_create_autocmd("FileType", {
 
 Inline tags are written as `#tag`. A tag must start a line or be preceded by
 whitespace, may contain letters, digits, `_`, `-`, and `/`, and is ignored
-inside inline code spans and fenced code blocks. Hex colors such as `#fff` are
-not tags.
+inside inline code spans, fenced code blocks, indented code blocks, and HTML
+comments. Hex colors such as `#fff` are not tags. Tag names are matched
+case-insensitively, including non-ASCII names.
 
 Frontmatter tags are supported too:
 
@@ -164,6 +165,8 @@ tags:
   - reading
 ---
 ```
+
+An unquoted `#value` in YAML is a comment and is not treated as a tag.
 
 Opening a tag (by selecting it in `:PaperWiki tag` or pressing Enter on it)
 records a usage event. The tag list ranks tags by:
@@ -187,7 +190,8 @@ rebuild.
 In markdown files inside the wiki, `<Tab>` and `<S-Tab>` in normal mode cycle
 forward and backward through links and tags, wrapping at the ends of the
 buffer. They understand inline links, wiki links, reference links, autolinks,
-bare URLs, tags, and images, and skip frontmatter and code.
+bare URLs, tags, and images, and skip frontmatter, inline code, fenced and
+indented code blocks, HTML comments, and link reference definitions.
 
 ```lua
 require("paperwiki").next_link()
@@ -255,6 +259,7 @@ end
 ```sh
 just install      # copy lua/ and doc/ into lazy.nvim's paperwiki clone
 just test         # run all headless tests
+just bench        # run the synthetic performance benchmark
 just check        # stylua --check
 just docs         # VitePress dev server
 just docs-build   # build the docs site

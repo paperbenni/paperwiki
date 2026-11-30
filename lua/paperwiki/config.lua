@@ -57,7 +57,8 @@ function M.root()
 	if type(root) ~= "string" or root == "" then
 		root = defaults.wiki_root
 	end
-	resolved_root = (vim.fn.expand(root):gsub("/+$", ""))
+	local expanded = vim.fn.expand(root)
+	resolved_root = vim.fs.normalize(vim.fn.fnamemodify(expanded, ":p")):gsub("/+$", "")
 	return resolved_root
 end
 

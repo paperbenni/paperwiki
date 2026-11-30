@@ -87,6 +87,29 @@ check("beta22,delta,epsilon,eta", "corrupt cache")
 local decoded = vim.json.decode(table.concat(vim.fn.readfile(cache_path), "\n"))
 assert(type(decoded.version) == "number", "cache was not rewritten")
 
+-- Filenames with spaces, hashes, and Unicode must survive the rg/fd listing.
+write("folder with space/note #1 ü.md", { "#odd" })
+check("beta22,delta,epsilon,eta,odd", "unusual filename")
+local odd = index.build_index(root).odd
+assert(odd, "tag from unusual filename missing")
+assert(
+	odd.refs[1].file == root .. "/folder with space/note #1 ü.md",
+	"wrong path for unusual filename: " .. tostring(odd.refs[1].file)
+)
+
+-- Hidden directories and non-lowercase extensions are deliberately excluded.
+write(".obsidian/hidden.md", { "#hidden" })
+write("visible.MD", { "#uppercase" })
+check("beta22,delta,epsilon,eta,odd", "hidden and uppercase extension")
+
+-- cache=false must bypass both reading and writing the cache.
+local disabled_cache = vim.fn.tempname() .. "-disabled-cache.json"
+require("paperwiki").setup({ tags = { cache = false, cache_path = disabled_cache } })
+write("disabled-cache.md", { "#nocache" })
+check("beta22,delta,epsilon,eta,nocache,odd", "cache disabled")
+assert(vim.fn.filereadable(disabled_cache) == 0, "cache file written while cache=false")
+
 vim.fn.delete(root, "rf")
 vim.fn.delete(cache_path)
+vim.fn.delete(disabled_cache)
 print("tag index cache tests passed")

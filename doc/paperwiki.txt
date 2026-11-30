@@ -159,9 +159,11 @@ particular leader key.
 
 Inline tags are written as `#tag`. A tag must start a line or be preceded by
 whitespace. Tag characters are letters, digits, `_`, `-`, and `/`; Unicode
-letters are allowed. A hex color such as `#fff` is not a tag.
+letters are allowed. A hex color such as `#fff` is not a tag. Tag names are
+matched case-insensitively.
 
-Tags inside inline code spans and fenced code blocks are ignored.
+Tags inside inline code spans, fenced code blocks, indented code blocks, and
+HTML comments are ignored.
 
 Frontmatter tags are also recognized: >
 
@@ -173,6 +175,7 @@ Frontmatter tags are also recognized: >
     - reading
   ---
 <
+An unquoted `#value` in YAML is a comment and is not treated as a tag.
 `require("paperwiki").tags()` opens the tag picker.
 
                                                      *paperwiki-frecency*
@@ -263,7 +266,7 @@ paperwiki provides link helpers for use from your own <CR> mapping: >
   - http(s):// and file:// links
   - markdown links and wiki links in treesitter
   - bare URLs
-  - code spans/blocks and YAML frontmatter are ignored
+  - code spans/blocks, HTML comments, and YAML frontmatter are ignored
 
 If you use mkdnflow for wiki-note links, compose the helpers with its
 `links.getLinkUnderCursor()`; see the README for a complete <CR> example.
@@ -284,7 +287,8 @@ Recognized links:
   - `#tag`
   - `![alt](image)`
 
-Frontmatter, fenced code blocks, and inline code spans are skipped.
+Frontmatter, inline code, fenced and indented code blocks, HTML comments, and
+link reference definitions are skipped.
 
 The API also exposes backward navigation: >
 
@@ -304,8 +308,10 @@ Behavior:
   - `[x]` or `[X]`         -> `[ ]`
   - `[-]`                  -> `[X]`
 
-Indentation, bullets (`-`, `*`, `+`, `1.`, `1)`) and spacing are preserved.
-Non-list lines are left alone.
+Indentation, bullets (`-`, `*`, `+`, `1.`, `1)`), blockquote prefixes, and
+spacing are preserved. Non-list lines are left alone. Thematic breaks,
+frontmatter, fenced/indented code, and HTML comments are skipped. Unsupported
+task markers such as `[!]`, `[>]`, and `[]` are left untouched.
 
 ==============================================================================
 13. API                                              *paperwiki-api*

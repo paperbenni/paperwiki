@@ -31,13 +31,17 @@ test:
         TZ="${TZ:-Europe/Berlin}" FZF_LUA_DIR="$fzf_dir" nvim --headless -u NONE -l "$test_file"
     done
 
-# Format Lua and tests.
+# Run the synthetic performance benchmark.
+bench:
+    nvim --headless -u NONE -l bench/bench.lua
+
+# Format Lua, tests, and benchmarks.
 fmt:
-    stylua lua tests
+    stylua lua tests bench
 
 # Check formatting without modifying files.
 check:
-    stylua --check lua tests
+    stylua --check lua tests bench
 
 # Serve the documentation site locally.
 docs:

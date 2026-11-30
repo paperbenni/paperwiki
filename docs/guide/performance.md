@@ -68,3 +68,9 @@ See [Configuration](./configuration.md) for all options.
   cached.
 
 For an Obsidian vault, see [Obsidian compatibility](./obsidian.md).
+
+## Benchmarking
+
+Contributors can run the synthetic benchmark with `just bench`. It reports
+cold and warm tag-index builds, parsing a large note with fences/comments, a
+100-jump link-navigation pass, and a large list-toggle range.

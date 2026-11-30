@@ -23,7 +23,7 @@ end
 ---@param tag string
 ---@param index? table<string, { tag: string, refs: table[], files: table<string, number> }>
 function M.show(tag, index)
-	tag = tag:gsub("^#", ""):lower()
+	tag = vim.fn.tolower((tag:gsub("^#", "")))
 	local root = config.root()
 	index = index or index_builder.build_index(root)
 	local entry = index[tag]

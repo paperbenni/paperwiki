@@ -21,8 +21,9 @@ Inline tags are written as `#tag`:
 
 A tag must start a line or be preceded by whitespace. The allowed characters
 are letters, digits, `_`, `-`, and `/`; Unicode letters are allowed. Hex colors
-such as `#fff` are not tags. Tags inside inline code spans and fenced code
-blocks are ignored.
+such as `#fff` are not tags. Tags inside inline code spans, fenced code blocks,
+indented code blocks, and HTML comments are ignored. Tag names are matched
+case-insensitively, including non-ASCII names.
 
 Frontmatter tags are also supported:
 
@@ -35,6 +36,9 @@ tags:
   - reading
 ---
 ```
+
+An unquoted `#value` in YAML is a comment, not a tag value. Quoted values such
+as `"#project"` are still accepted.
 
 These are the same inline and frontmatter tags used by Obsidian. See
 [Obsidian compatibility](./obsidian.md) for the full vault setup.

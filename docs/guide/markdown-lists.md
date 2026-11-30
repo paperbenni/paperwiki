@@ -26,8 +26,11 @@ require("paperwiki").toggle_list_item(line1, line2) -- range
 | `- [X] item` | `- [ ] item` |
 | `- [-] item` | `- [X] item` |
 
-Indentation, bullets (`-`, `*`, `+`, `1.`, `1)`) and spacing are preserved.
-Non-list lines are left alone.
+Indentation, bullets (`-`, `*`, `+`, `1.`, `1)`), blockquote prefixes, and
+spacing are preserved. Non-list lines are left alone. Thematic breaks
+(`---`, `- - -`, `* * *`), frontmatter, fenced and indented code blocks, and
+HTML comments are skipped. Unsupported task markers such as `[!]`, `[>]`, and
+`[]` are left untouched rather than producing a second checkbox.
 
 ## Example mapping
 

@@ -168,11 +168,27 @@ end
 ---@return string|nil
 function M.url_at_cursor()
 	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-	local line = vim.api.nvim_get_current_line()
+	local current = vim.api.nvim_get_current_line()
 
 	-- Cheap path for the overwhelmingly common case: Enter on a line without
-	-- any supported URL never needs a treesitter lookup or buffer scan.
-	if not line:find(URL_PATTERN, 1) and not line:find(FILE_URL_PATTERN, 1) then
+	-- any supported URL never needs buffer scanning or a treesitter lookup.
+	if not current:find(URL_PATTERN, 1) and not current:find(FILE_URL_PATTERN, 1) then
+		return nil
+	end
+
+	local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+	local fm_end = markdown.frontmatter_end(lines)
+	if row <= fm_end then
+		return nil
+	end
+	local line = markdown.block_line(lines, row, fm_end + 1)
+	if not line then
+		return nil
+	end
+	if markdown.is_link_reference_definition(line) then
+		return nil
+	end
+	if line:sub(col + 1, col + 1) == "\0" then
 		return nil
 	end
 
@@ -324,16 +340,19 @@ local LINK_PATTERNS = {
 	-- opening links, so navigation and <CR> cannot drift apart.
 }
 
----Find link starts on one line, ignoring inline code spans.
+---Find link starts on one line. The caller has already masked code, comments,
+---and escapes via markdown.block_lines().
 ---@param line string
 ---@return { start: integer, stop: integer }[]
 local function line_links(line)
-	local masked = markdown.blank_inline_code(line)
+	if markdown.is_link_reference_definition(line) then
+		return {}
+	end
 	local found = {}
 	for _, pattern in ipairs(LINK_PATTERNS) do
 		local init = 1
 		while true do
-			local first, last = masked:find(pattern, init)
+			local first, last = line:find(pattern, init)
 			if not first then
 				break
 			end
@@ -344,11 +363,11 @@ local function line_links(line)
 
 	local init = 1
 	while true do
-		local start = next_url_start(masked, init)
+		local start = next_url_start(line, init)
 		if not start then
 			break
 		end
-		local stop = bare_url_span(masked, start)
+		local stop = bare_url_span(line, start)
 		found[#found + 1] = { start = start, stop = stop }
 		init = math.max(start + 1, stop + 1)
 	end
@@ -376,24 +395,32 @@ local function line_links(line)
 	return links
 end
 
----Collect link starts in buffer order, skipping frontmatter and code blocks.
+---Collect link starts in buffer order, skipping frontmatter, code blocks, and
+---HTML comments. The result is cached until the buffer changes, so repeated
+---Tab presses stay fast in large notes.
 ---@param bufnr? integer
 ---@return { lnum: integer, col: integer }[]
+local link_cache = { bufnr = nil, tick = nil, links = nil }
 local function collect_links(bufnr)
-	local lines = vim.api.nvim_buf_get_lines(bufnr or 0, 0, -1, false)
+	bufnr = (bufnr and bufnr ~= 0) and bufnr or vim.api.nvim_get_current_buf()
+	local tick = vim.api.nvim_buf_get_changedtick(bufnr)
+	if link_cache.bufnr == bufnr and link_cache.tick == tick then
+		return link_cache.links
+	end
+
+	local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
 	local fm_end = markdown.frontmatter_end(lines)
 	local links = {}
-	local in_fence = false
+	local block = markdown.block_lines(lines, fm_end + 1)
 	for i = fm_end + 1, #lines do
-		local line = lines[i]
-		if markdown.is_fence(line) then
-			in_fence = not in_fence
-		elseif not in_fence then
+		local line = block[i]
+		if line then
 			for _, span in ipairs(line_links(line)) do
 				links[#links + 1] = { lnum = i, col = span.start }
 			end
 		end
 	end
+	link_cache = { bufnr = bufnr, tick = tick, links = links }
 	return links
 end
 

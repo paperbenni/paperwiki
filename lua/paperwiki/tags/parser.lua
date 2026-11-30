@@ -2,11 +2,55 @@ local markdown = require("paperwiki.markdown")
 
 local M = {}
 
+local function utf8_char_len(byte)
+	if not byte then
+		return 0
+	elseif byte >= 0xF0 then
+		return 4
+	elseif byte >= 0xE0 then
+		return 3
+	elseif byte >= 0xC0 then
+		return 2
+	end
+	return 1
+end
+
+---Accept Unicode letters and numbers, but not punctuation, spaces, or emoji.
+---`charclass` returns 2 for ASCII/word characters, 1 for punctuation, 3 for
+---emoji, and the codepoint for scripts such as CJK.
+local function is_unicode_word_char(char)
+	local class = vim.fn.charclass(char)
+	return class ~= 0 and class ~= 1 and class ~= 3
+end
+
+local function tag_char_len(line, i)
+	local byte = line:byte(i)
+	if not byte then
+		return 0
+	end
+	if byte < 128 then
+		return line:sub(i, i):match("[%w_/%-]") and 1 or 0
+	end
+	local len = utf8_char_len(byte)
+	local char = line:sub(i, i + len - 1)
+	return is_unicode_word_char(char) and len or 0
+end
+
 local function has_letter(tag)
-	for i = 1, #tag do
+	local i = 1
+	while i <= #tag do
 		local b = tag:byte(i)
-		if b >= 128 or (b >= 65 and b <= 90) or (b >= 97 and b <= 122) then
-			return true
+		if b < 128 then
+			if (b >= 65 and b <= 90) or (b >= 97 and b <= 122) then
+				return true
+			end
+			i = i + 1
+		else
+			local len = utf8_char_len(b)
+			if is_unicode_word_char(tag:sub(i, i + len - 1)) then
+				return true
+			end
+			i = i + len
 		end
 	end
 	return false
@@ -17,13 +61,6 @@ local function is_hex_color(tag)
 		or tag:match("^%x%x%x%x$")
 		or tag:match("^%x%x%x%x%x%x$")
 		or tag:match("^%x%x%x%x%x%x%x%x$")
-end
-
-local function is_tag_char(c)
-	if c == "" then
-		return false
-	end
-	return c:byte() >= 128 or c:match("[%w_/%-]") ~= nil
 end
 
 local function valid_tag(tag)
@@ -46,14 +83,18 @@ local function inline_tags(line)
 			break
 		end
 		local prev = i > 1 and line:sub(i - 1, i - 1) or ""
-		if (i == 1 or prev:match("%s")) and is_tag_char(line:sub(i + 1, i + 1)) then
+		if (i == 1 or prev:match("%s")) and tag_char_len(line, i + 1) > 0 then
 			local j = i + 1
-			while j <= #line and is_tag_char(line:sub(j, j)) do
-				j = j + 1
+			while true do
+				local len = tag_char_len(line, j)
+				if len == 0 then
+					break
+				end
+				j = j + len
 			end
 			local tag = line:sub(i + 1, j - 1)
 			if valid_tag(tag) then
-				tags[#tags + 1] = { tag = tag:lower(), start = i, stop = j - 1 }
+				tags[#tags + 1] = { tag = vim.fn.tolower(tag), start = i, stop = j - 1 }
 			end
 			init = j
 		else
@@ -78,23 +119,31 @@ local function clean_scalar(line, start_col, end_col)
 		return nil
 	end
 	local quote = text:sub(1, 1)
-	if (quote == '"' or quote == "'") and text:sub(-1) == quote then
+	local quoted = (quote == '"' or quote == "'") and text:sub(-1) == quote
+	if quoted then
 		text = text:sub(2, -2)
 		s = s + 1
 		e = e - 1
 	end
 	if text:sub(1, 1) == "#" then
+		-- Unquoted hashes start a YAML comment, not a tag value.
+		if not quoted then
+			return nil
+		end
 		text = text:sub(2)
 	end
 	if text == "" or text:find("%s") or not valid_tag(text) then
 		return nil
 	end
-	for i = 1, #text do
-		if not is_tag_char(text:sub(i, i)) then
+	local i = 1
+	while i <= #text do
+		local len = tag_char_len(text, i)
+		if len == 0 then
 			return nil
 		end
+		i = i + len
 	end
-	return text:lower(), s, e
+	return vim.fn.tolower(text), s, e
 end
 
 ---Extract tags from YAML frontmatter (`tags: [a, b]` or a `tags:` list).
@@ -147,11 +196,12 @@ local function frontmatter_tags(lines, last_line)
 	return out
 end
 
----Find tags in one line, ignoring inline code spans.
+---Find tags in one line, ignoring inline code spans and escapes. Use the
+---block helpers for comments and fenced/indented code.
 ---@param line string
 ---@return { tag: string, start: integer, stop: integer }[]
 function M.line_tags(line)
-	return inline_tags(markdown.blank_inline_code(line))
+	return inline_tags(markdown.blank_inline(line))
 end
 
 ---Extract all tag occurrences from a markdown buffer/file.
@@ -165,17 +215,15 @@ local function lines_tags(lines, file)
 		out[#out + 1] = tag
 	end
 
-	local in_fence = false
+	local block = markdown.block_lines(lines, fm_end + 1)
 	for i = fm_end + 1, #lines do
-		local line = lines[i]
-		if markdown.is_fence(line) then
-			in_fence = not in_fence
-		elseif not in_fence then
-			for _, tag in ipairs(M.line_tags(line)) do
+		local line = block[i]
+		if line then
+			for _, tag in ipairs(inline_tags(line)) do
 				tag.lnum = i
 				tag.file = file
 				tag.source = "inline"
-				tag.text = line
+				tag.text = lines[i]
 				out[#out + 1] = tag
 			end
 		end
@@ -231,19 +279,14 @@ function M.tag_at_cursor()
 		return
 	end
 
-	-- Only the current line is parsed; find whether it is inside a fence
-	-- without running the full tag extraction over the whole buffer.
-	local in_fence = false
-	for i = fm_end + 1, row - 1 do
-		if markdown.is_fence(lines[i]) then
-			in_fence = not in_fence
-		end
-	end
-	if in_fence or markdown.is_fence(lines[row]) then
+	-- Only the current line is parsed; walk the block state up to it without
+	-- scanning the rest of the buffer.
+	local line = markdown.block_line(lines, row, fm_end + 1)
+	if not line then
 		return
 	end
 
-	for _, tag in ipairs(M.line_tags(lines[row])) do
+	for _, tag in ipairs(inline_tags(line)) do
 		if col >= tag.start and col <= tag.stop then
 			return tag.tag
 		end

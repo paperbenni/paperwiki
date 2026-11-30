@@ -44,9 +44,10 @@ tags:
 ---
 ```
 
-Tags inside inline code and fenced code blocks are ignored, and hex colors
-such as `#fff` are not treated as tags. See [Tags](./tags.md) for the exact
-syntax rules.
+Tags inside inline code, fenced and indented code blocks, and HTML comments are
+ignored, and hex colors such as `#fff` are not treated as tags. Frontmatter
+`tags:` values are indexed; an unquoted `#value` is a YAML comment. See
+[Tags](./tags.md) for the exact syntax rules.
 
 ## Wiki links
 
