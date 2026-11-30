@@ -119,9 +119,9 @@ highlights, installs the built-in Tab link mapping described in
 5. KEYMAPS AND COMMANDS                              *paperwiki-keymaps*
                                                      *paperwiki-commands*
 
-paperwiki installs only one keymap by itself: in normal mode, <Tab> cycles
-to the next link in a markdown buffer under 'wiki_root'. See
-|paperwiki-link-navigation|.
+paperwiki installs two keymaps by itself: in normal mode, <Tab> and <S-Tab>
+cycle forward/backward through links and tags in a markdown buffer under
+'wiki_root'. See |paperwiki-link-navigation|.
 
 All picker and calendar actions are also available as subcommands of
 :PaperWiki, created by |paperwiki-setup|. Run :PaperWiki help for this list.
@@ -271,9 +271,9 @@ If you use mkdnflow for wiki-note links, compose the helpers with its
 ==============================================================================
 11. LINK NAVIGATION                                  *paperwiki-link-navigation*
 
-In a markdown buffer under 'wiki_root', <Tab> in normal mode moves the cursor
-to the next link or tag. Navigation wraps at the end of the buffer. Pressing
-<CR> on a tag opens the tag references picker.
+In a markdown buffer under 'wiki_root', <Tab> and <S-Tab> in normal mode move
+the cursor to the next/previous link or tag. Navigation wraps at the ends of
+the buffer. Pressing <CR> on a tag opens the tag references picker.
 
 Recognized links:
   - `[text](destination)`
@@ -291,7 +291,6 @@ The API also exposes backward navigation: >
   require("paperwiki").next_link()
   require("paperwiki").prev_link()
 <
-<Shift-Tab> is not mapped by default; bind `prev_link()` if you want it.
 
 ==============================================================================
 12. MARKDOWN LISTS                                   *paperwiki-lists*
@@ -337,7 +336,7 @@ All functions are available from `require("paperwiki")`:
 
 |paperwiki-setup| creates an augroup named `PaperWikiLinks`. It listens for
 `FileType markdown`, and when the buffer path is inside 'wiki_root' it adds
-the buffer-local normal-mode <Tab> mapping.
+the buffer-local normal-mode <Tab> and <S-Tab> mappings.
 
 The tag index is built on demand; there is no background file watcher. With
 `tags.cache = true`, parsed references and stat fingerprints are cached in

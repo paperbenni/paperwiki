@@ -444,7 +444,7 @@ function M.prev_link()
 	return jump_link(-1)
 end
 
----Install the wiki-markdown `<Tab>` link navigation mapping.
+---Install the wiki-markdown link/tag navigation mappings.
 function M.setup()
 	local group = vim.api.nvim_create_augroup("PaperWikiLinks", { clear = true })
 
@@ -456,6 +456,9 @@ function M.setup()
 		vim.keymap.set("n", "<Tab>", function()
 			M.next_link()
 		end, { buffer = buf, desc = "Next wiki link or tag" })
+		vim.keymap.set("n", "<S-Tab>", function()
+			M.prev_link()
+		end, { buffer = buf, desc = "Previous wiki link or tag" })
 	end
 
 	vim.api.nvim_create_autocmd("FileType", {

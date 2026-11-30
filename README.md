@@ -26,7 +26,7 @@ one directory.
 - **Daily notes** with a date picker and a full diary calendar.
 - **URL handling** for `http(s)://` and `file://` links, including `#L42` line
   anchors, usable from the `<CR>` mapping of your choice.
-- **Link and tag navigation**: `<Tab>` in normal mode cycles through links and tags in a wiki note.
+- **Link and tag navigation**: `<Tab>` / `<S-Tab>` cycle through links and tags in a wiki note.
 - **A `:PaperWiki` command** with subcommands for every picker and action,
   usable without any keymaps.
 
@@ -101,9 +101,9 @@ require("paperwiki").setup({
 
 ## Keymaps and commands
 
-paperwiki installs one buffer-local mapping: in a markdown buffer under
-`wiki_root`, normal-mode `<Tab>` moves to the next link. `prev_link()` is
-available for a backward mapping.
+paperwiki installs two buffer-local mappings: in a markdown buffer under
+`wiki_root`, normal-mode `<Tab>` and `<S-Tab>` move to the next or previous
+link/tag.
 
 All other features are exposed through a single `:PaperWiki` command, so no
 picker keymaps are installed. Run `:PaperWiki help` for this list, or use:
@@ -184,13 +184,14 @@ rebuild.
 
 ## Link navigation
 
-In markdown files inside the wiki, `<Tab>` in normal mode cycles to the next
-link and wraps at the end of the buffer. It understands inline links, wiki
-links, reference links, autolinks, and images, and skips frontmatter and code.
+In markdown files inside the wiki, `<Tab>` and `<S-Tab>` in normal mode cycle
+forward and backward through links and tags, wrapping at the ends of the
+buffer. They understand inline links, wiki links, reference links, autolinks,
+bare URLs, tags, and images, and skip frontmatter and code.
 
 ```lua
 require("paperwiki").next_link()
-require("paperwiki").prev_link() -- bind this to <S-Tab> if you want it
+require("paperwiki").prev_link()
 ```
 
 ## API

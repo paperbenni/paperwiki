@@ -36,6 +36,9 @@ local buf = new_markdown(root .. "/note.md", {
 local tab = vim.fn.maparg("<Tab>", "n", false, true)
 assert(tab.buffer == 1, "Tab mapping missing in wiki markdown buffer")
 assert(type(tab.callback) == "function", "Tab mapping has no callback")
+local shift_tab = vim.fn.maparg("<S-Tab>", "n", false, true)
+assert(shift_tab.buffer == 1, "Shift-Tab mapping missing in wiki markdown buffer")
+assert(type(shift_tab.callback) == "function", "Shift-Tab mapping has no callback")
 
 local function cursor()
 	return api.nvim_win_get_cursor(0)
@@ -88,10 +91,13 @@ expect_cursor(8, 0, "previous image")
 assert(wiki.prev_link())
 expect_cursor(4, 0, "previous reference link")
 
--- The mapping does the same as next_link().
+-- The mappings do the same as next_link()/prev_link().
 api.nvim_win_set_cursor(0, { 1, 0 })
 tab.callback()
 expect_cursor(1, md_col, "Tab mapping")
+api.nvim_win_set_cursor(0, { 1, 0 })
+shift_tab.callback()
+expect_cursor(11, tag_col, "Shift-Tab mapping")
 
 -- Markdown outside the wiki root does not get the mapping.
 local outside = api.nvim_create_buf(false, true)
@@ -100,6 +106,8 @@ api.nvim_buf_set_name(outside, vim.fn.tempname() .. "-outside.md")
 vim.bo[outside].filetype = "markdown"
 local outside_tab = vim.fn.maparg("<Tab>", "n", false, true)
 assert(next(outside_tab) == nil, "Tab mapping leaked outside the wiki")
+local outside_shift_tab = vim.fn.maparg("<S-Tab>", "n", false, true)
+assert(next(outside_shift_tab) == nil, "Shift-Tab mapping leaked outside the wiki")
 assert(wiki.next_link() == false, "no links should return false")
 
 vim.fn.delete(root, "rf")

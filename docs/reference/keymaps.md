@@ -1,7 +1,7 @@
 # Keymaps and commands
 
-paperwiki installs one keymap by default: normal-mode `<Tab>` in markdown
-buffers inside `wiki_root` moves to the next link. A single `:PaperWiki`
+paperwiki installs two keymaps by default: normal-mode `<Tab>` and `<S-Tab>`
+in markdown buffers inside `wiki_root` move through links and tags. A single `:PaperWiki`
 command covers every picker and action, so no other mappings are required.
 
 ## Built-in
@@ -9,16 +9,9 @@ command covers every picker and action, so no other mappings are required.
 | Context | Key | Action |
 | --- | --- | --- |
 | Wiki markdown, normal mode | `<Tab>` | Next link or tag |
+| Wiki markdown, normal mode | `<S-Tab>` | Previous link or tag |
 
-`<Tab>` is buffer-local and only applies to files under `wiki_root`.
-
-To add backward navigation:
-
-```lua
-vim.keymap.set("n", "<S-Tab>", function()
-  require("paperwiki").prev_link()
-end, { desc = "Previous wiki link" })
-```
+Both mappings are buffer-local and only apply to files under `wiki_root`.
 
 ## Suggested bindings
 
