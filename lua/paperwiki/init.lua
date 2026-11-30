@@ -5,6 +5,7 @@ local links = require("paperwiki.links")
 local daily = require("paperwiki.daily")
 local pickers = require("paperwiki.pickers")
 local calendar = require("paperwiki.calendar")
+local list = require("paperwiki.list")
 
 local M = {}
 
@@ -38,5 +39,8 @@ M.dailies = pickers.dailies
 
 -- Calendar
 M.calendar = calendar
+
+-- Markdown lists
+M.toggle_list_item = list.toggle_list_item
 
 return M

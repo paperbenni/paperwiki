@@ -29,5 +29,8 @@ for _, entry in ipairs(captured.entries) do
 	order[#order + 1] = entry:match("\t([^\t]+)$")
 end
 assert(order[1] == "new", "recent usage should outrank stale usage: " .. vim.inspect(order))
-assert(captured.entries[1]:find("used just now", 1, true) or captured.entries[1]:find("used 0m", 1, true), "new tag age missing")
+assert(
+	captured.entries[1]:find("used just now", 1, true) or captured.entries[1]:find("used 0m", 1, true),
+	"new tag age missing"
+)
 print("decay test passed: " .. vim.inspect(order))

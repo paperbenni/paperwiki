@@ -90,6 +90,21 @@ vim.keymap.set("n", "<leader>wt", function() require("paperwiki").dailies() end)
 vim.keymap.set("n", "<leader>wq", function() require("paperwiki").tags() end)
 vim.keymap.set("n", "<leader>wc", function() require("paperwiki").calendar.open() end)
 
+-- Toggle a markdown checkbox (normal mode: current line, visual mode: range).
+vim.api.nvim_create_user_command("PaperWikiToggleList", function(opts)
+  require("paperwiki").toggle_list_item(opts.line1, opts.line2)
+end, { range = true, desc = "Toggle markdown list item" })
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  callback = function(args)
+    vim.keymap.set("n", "<C-Space>", "<Cmd>PaperWikiToggleList<CR>",
+      { buffer = args.buf, desc = "Toggle list item" })
+    vim.keymap.set("v", "<C-Space>", ":<C-u>'<,'>PaperWikiToggleList<CR>",
+      { buffer = args.buf, desc = "Toggle list item" })
+  end,
+})
+
 vim.api.nvim_create_user_command("WikiTags", function()
   require("paperwiki").tags()
 end, { desc = "List wiki tags" })
@@ -155,6 +170,9 @@ wiki.url_at_cursor()
 wiki.open_url(url)
 wiki.open_file_url(url)
 wiki.open_url_at_cursor()
+
+wiki.toggle_list_item() -- current line
+wiki.toggle_list_item(line1, line2) -- visual range
 ```
 
 ## Optional: mkdnflow

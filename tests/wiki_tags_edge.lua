@@ -62,9 +62,12 @@ local function preview_for(tag)
 	previewer:parse_entry(entry_str, function(entry)
 		result = entry
 	end)
-	assert(vim.wait(3000, function()
-		return result ~= nil
-	end), "preview timed out for " .. tag)
+	assert(
+		vim.wait(3000, function()
+			return result ~= nil
+		end),
+		"preview timed out for " .. tag
+	)
 	return all_text(result)
 end
 

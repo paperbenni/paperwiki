@@ -60,9 +60,12 @@ local result
 previewer:parse_entry(entry_str, function(entry)
 	result = entry
 end)
-assert(vim.wait(3000, function()
-	return result ~= nil
-end), "preview timed out")
+assert(
+	vim.wait(3000, function()
+		return result ~= nil
+	end),
+	"preview timed out"
+)
 
 local text, hls = {}, {}
 for _, line in ipairs(result.content) do

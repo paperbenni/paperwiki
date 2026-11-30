@@ -21,8 +21,10 @@ end
 require("paperwiki").tag_references("prompt")
 assert(captured, "missing capture")
 captured.opts.actions.enter({ captured.entries[1] }, captured.opts)
-assert(vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":p") == vim.fn.fnamemodify(note, ":p"),
-	"wrong buffer: " .. vim.api.nvim_buf_get_name(0))
+assert(
+	vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":p") == vim.fn.fnamemodify(note, ":p"),
+	"wrong buffer: " .. vim.api.nvim_buf_get_name(0)
+)
 local cursor = vim.api.nvim_win_get_cursor(0)
 assert(cursor[1] == 30, "wrong cursor line: " .. cursor[1])
 assert(cursor[2] == 0, "wrong cursor column: " .. cursor[2])
