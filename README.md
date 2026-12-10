@@ -19,8 +19,8 @@ one directory.
   usable.
 - **Note picker** over all markdown files in the wiki.
 - **Full-text search** across notes.
-- **Tag list** ordered by frecency (how often and how recently you opened a tag,
-  blended with how many notes use it). The picker opens immediately while the
+- **Tag list** ordered by frecency (how often and how recently you opened a tag),
+  with note count breaking ties. The picker opens immediately while the
   index is built asynchronously, with an async preview of the matching lines
   grouped by note.
 - **Tag references picker** with aligned, colored file/line/match columns and
@@ -85,10 +85,6 @@ require("paperwiki").setup({
     usage_path = nil,
     -- Frecency halving time. Scores are recorded when you open a tag.
     half_life_days = 14,
-    ranking = {
-      usage = 2.5, -- weight of log(1 + decayed usage score)
-      notes = 1.0, -- weight of log(1 + number of notes containing the tag)
-    },
     preview = {
       context = 2,
       max_files = 25,
@@ -171,11 +167,8 @@ tags:
 An unquoted `#value` in YAML is a comment and is not treated as a tag.
 
 Opening a tag (by selecting it in `:PaperWiki tag` or pressing Enter on it)
-records a usage event. The tag list ranks tags by:
-
-```text
-usage_weight * log(1 + decayed usage) + notes_weight * log(1 + note count)
-```
+records a usage event. The tag list ranks tags by decayed usage. Note count
+breaks ties, then most recent use, then tag name.
 
 Usage decays with the configured half-life, so recent tags rise and stale
 favourites fade.

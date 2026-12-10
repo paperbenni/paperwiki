@@ -35,7 +35,7 @@ Features:
   - incremental tag cache for large vaults, slow storage, and Termux
   - note picker for all markdown files under the wiki root
   - full-text search
-  - tag list ordered by frecency and note count
+  - tag list ordered by frecency, with note count as a tie breaker
   - async tag preview grouped by note
   - tag references picker with aligned, colored columns
   - daily notes and a diary calendar
@@ -93,11 +93,6 @@ values you supply. >
 
       -- Frecency score halving time, in days.
       half_life_days = 14,
-
-      ranking = {
-        usage = 2.5,       -- weight of log(1 + decayed usage)
-        notes = 1.0,       -- weight of log(1 + note count)
-      },
 
       preview = {
         context = 2,       -- context lines around each match
@@ -183,10 +178,9 @@ Opening a tag (selecting it in the tag picker or pressing <CR> on it in a
 note) records a usage event. Usage decays with `tags.half_life_days`, so
 recently used tags rise and stale favourites fade.
 
-The tag list sorts by: >
+The tag list sorts by decayed usage. Note count breaks ties, then most
+recent use, then tag name.
 
-  usage_weight * log(1 + decayed usage) + notes_weight * log(1 + note count)
-<
 The picker opens immediately and builds its index asynchronously in small
 slices, so Neovim stays responsive while it works. With `tags.cache` enabled
 (the default), notes whose stat fingerprint is unchanged are not read again;

@@ -22,10 +22,6 @@ local defaults = {
 		-- stdpath("state") .. "/paperwiki-tags.json".
 		usage_path = nil,
 		half_life_days = 14,
-		ranking = {
-			usage = 2.5,
-			notes = 1.0,
-		},
 		preview = {
 			context = 2,
 			max_files = 25,

@@ -20,10 +20,6 @@ require("paperwiki").setup({
     cache_path = nil,
     usage_path = nil,
     half_life_days = 14,
-    ranking = {
-      usage = 2.5,
-      notes = 1.0,
-    },
     preview = {
       context = 2,
       max_files = 25,
@@ -58,8 +54,6 @@ Daily notes use `wiki_root/<daily.dir>/YYYY-MM-DD.md`.
 | `tags.cache_path` | `stdpath("cache")/paperwiki/tags-<root hash>.json` | Where the index cache lives. |
 | `tags.usage_path` | `stdpath("state")/paperwiki-tags.json` | Frecency state. |
 | `tags.half_life_days` | `14` | Usage score halves every N days. |
-| `tags.ranking.usage` | `2.5` | Weight of `log(1 + decayed usage)`. |
-| `tags.ranking.notes` | `1.0` | Weight of `log(1 + note count)`. |
 
 ### Tag preview
 

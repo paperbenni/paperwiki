@@ -1,4 +1,4 @@
--- Tags picker, ordered by frecency and note count.
+-- Tags picker, ordered by frecency with note count as a tie breaker.
 
 local config = require("paperwiki.config")
 local index_builder = require("paperwiki.tags.index")
@@ -10,9 +10,8 @@ local M = {}
 
 local generation = 0
 
----List all tags in the wiki, ordered by frecency and note count.
+---List all tags in the wiki, ordered by frecency, breaking ties by note count.
 function M.show()
-	local cfg = config.get().tags
 	local root = config.root()
 	local now = os.time()
 	local usage_snapshot = usage.snapshot(now)
@@ -29,12 +28,11 @@ function M.show()
 			local notes = vim.tbl_count(entry.files)
 			local used = usage_snapshot[tag]
 			local score = used and used.score or 0
-			local rank = cfg.ranking.usage * math.log(1 + score) + cfg.ranking.notes * math.log(1 + notes)
-			rows[#rows + 1] = { tag = tag, notes = notes, rank = rank, usage = used }
+			rows[#rows + 1] = { tag = tag, notes = notes, score = score, usage = used }
 		end
 		table.sort(rows, function(a, b)
-			if a.rank ~= b.rank then
-				return a.rank > b.rank
+			if a.score ~= b.score then
+				return a.score > b.score
 			end
 			if a.notes ~= b.notes then
 				return a.notes > b.notes

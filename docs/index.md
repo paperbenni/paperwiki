@@ -24,7 +24,7 @@ features:
   - title: Built for Neovim
     details: fzf-lua pickers for notes and full-text search, with a diary calendar and no database.
   - title: Tags that know your habits
-    details: Tags are ranked by frecency and note count. Opening a tag records usage that decays over time.
+    details: Tags are ranked by frecency, with note count breaking ties. Opening a tag records usage that decays over time.
   - title: Daily notes and calendar
     details: Jump to a daily note, browse ±14 days, or use the full diary calendar with previews.
   - title: Links that work

@@ -6,10 +6,10 @@ Open the tag picker with `:PaperWiki tags`, or call:
 require("paperwiki").tags()
 ```
 
-The picker lists tags ordered by **frecency** and by how many notes carry the
-tag. It opens immediately; the index is built asynchronously while the picker
-is visible. See [Performance](./performance.md) for how the cache keeps large
-vaults fast.
+The picker lists tags ordered by **frecency**. How many notes carry the tag
+only breaks ties. It opens immediately; the index is built asynchronously
+while the picker is visible. See [Performance](./performance.md) for how the
+cache keeps large vaults fast.
 
 ## Tag syntax
 
@@ -51,13 +51,10 @@ Opening a tag records a usage event:
 - pressing `<CR>` on `#tag` in a note
 - running `:PaperWiki tag tag`
 
-Usage decays with `tags.half_life_days` (14 by default). The list sorts by:
-
-```text
-usage_weight * log(1 + decayed usage) + notes_weight * log(1 + note count)
-```
-
-See [Configuration](./configuration.md) for weights and the state path.
+Usage decays with `tags.half_life_days` (14 by default). The list sorts by
+decayed usage. Ties are broken by note count, then by most recent use, then
+by tag name, so note count only decides between tags with identical usage.
+See [Configuration](./configuration.md) for the state path.
 
 ## Preview
 
