@@ -36,6 +36,24 @@ local defaults = {
 local options = vim.deepcopy(defaults)
 local resolved_root
 
+---Canonical form of a path for containment checks: symlinks resolved when
+---the target (or its parent) exists, so a symlinked wiki_root still matches
+---Neovim's canonicalized buffer names. Falls back to plain normalization.
+---@param path string
+---@return string
+local function canonical(path)
+	local real = vim.uv.fs_realpath(path)
+	if real then
+		return real
+	end
+	local dir = vim.fs.dirname(path)
+	local dir_real = dir and vim.uv.fs_realpath(dir)
+	if dir_real then
+		return vim.fs.joinpath(dir_real, vim.fs.basename(path))
+	end
+	return vim.fs.normalize(path)
+end
+
 function M.setup(opts)
 	options = vim.tbl_deep_extend("force", options, opts or {})
 	resolved_root = nil
@@ -54,7 +72,7 @@ function M.root()
 		root = defaults.wiki_root
 	end
 	local expanded = vim.fn.expand(root)
-	resolved_root = vim.fs.normalize(vim.fn.fnamemodify(expanded, ":p")):gsub("/+$", "")
+	resolved_root = canonical(vim.fn.fnamemodify(expanded, ":p")):gsub("/+$", "")
 	return resolved_root
 end
 
@@ -79,7 +97,7 @@ end
 ---@return boolean
 function M.contains(path)
 	local root = M.root()
-	path = vim.fs.normalize(path)
+	path = canonical(path)
 	return path == root or path:sub(1, #root + 1) == root .. "/"
 end
 

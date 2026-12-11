@@ -43,3 +43,20 @@ Order matters:
 
 mkdnflow can also provide path resolution and link concealment; paperwiki only
 needs the wiki root for its own pickers.
+
+## Disable mkdnflow's `<Tab>` mappings
+
+mkdnflow maps normal-mode `<Tab>`/`<S-Tab>` to its own next/previous-link jump
+by default (`MkdnNextLink`/`MkdnPrevLink`), and it attaches them on `FileType`
+after paperwiki's buffer-local mappings — so they silently replace paperwiki's
+Tab navigation. mkdnflow's search does not recognize bare URLs or `#tags`, so
+on a note containing only those, `<Tab>` appears to do nothing. Disable
+mkdnflow's mappings in its `setup()` so paperwiki is the single owner of
+`<Tab>`:
+
+```lua
+mappings = {
+  MkdnNextLink = false,
+  MkdnPrevLink = false,
+}
+```

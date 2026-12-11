@@ -249,6 +249,21 @@ on_attach = function(bufnr)
 end
 ```
 
+Disable mkdnflow's own `<Tab>`/`<S-Tab>` next/previous-link mappings in its
+`setup()`:
+
+```lua
+mappings = {
+  MkdnNextLink = false,
+  MkdnPrevLink = false,
+}
+```
+
+mkdnflow maps normal-mode `<Tab>` to its next-link jump by default, attaching
+on `FileType` after paperwiki; its search does not recognize bare URLs or
+`#tags`, so a note with only those would appear to have no Tab navigation.
+Disabling its mappings leaves paperwiki as the single owner of `<Tab>`.
+
 ## Development
 
 ```sh

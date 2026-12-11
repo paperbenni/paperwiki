@@ -28,5 +28,22 @@ assert(not config.contains(relative_root .. "/wiki2/note.md"), "sibling prefix l
 vim.fn.chdir(cwd)
 vim.fn.delete(relative_root, "rf")
 
+-- Symlinked roots: Neovim canonicalizes buffer names through symlinks, so
+-- containment must resolve them on both sides or Tab mappings never install.
+local real_root = vim.fn.tempname() .. "-realwiki"
+vim.fn.mkdir(real_root, "p")
+local link_root = vim.fn.tempname() .. "-linkwiki"
+local linked = vim.uv.fs_symlink(real_root, link_root)
+if linked then
+	wiki.setup({ wiki_root = link_root })
+	assert(config.root() == vim.uv.fs_realpath(real_root), config.root())
+	assert(config.contains(real_root .. "/note.md"), "canonical buffer path outside symlinked root")
+	assert(config.contains(link_root .. "/note.md"), "symlinked note path outside symlinked root")
+	assert(not config.contains(vim.fn.tempname() .. "/note.md"), "unrelated path inside symlinked root")
+else
+	print("Skipping symlink containment test (fs_symlink unavailable)")
+end
+vim.fn.delete(real_root, "rf")
+
 print("Config tests passed")
 vim.cmd("qa!")

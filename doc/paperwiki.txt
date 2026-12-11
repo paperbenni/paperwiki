@@ -264,6 +264,10 @@ paperwiki provides link helpers for use from your own <CR> mapping: >
 
 If you use mkdnflow for wiki-note links, compose the helpers with its
 `links.getLinkUnderCursor()`; see the README for a complete <CR> example.
+Also disable mkdnflow's default normal-mode <Tab>/<S-Tab> mappings
+(`MkdnNextLink`/`MkdnPrevLink` set to `false` in its setup): mkdnflow attaches
+them on FileType after paperwiki's, and its link search does not recognize
+bare URLs or #tags, so paperwiki would no longer own <Tab>.
 
 ==============================================================================
 11. LINK NAVIGATION                                  *paperwiki-link-navigation*
