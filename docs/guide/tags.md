@@ -56,6 +56,14 @@ decayed usage. Ties are broken by note count, then by most recent use, then
 by tag name, so note count only decides between tags with identical usage.
 See [Configuration](./configuration.md) for the state path.
 
+Opening a *note* from a tag's references list also records usage, stored
+per (tag, note) pair in the same state file. The references list is then
+ordered by that pair's decayed frecency — notes you repeatedly open through
+a tag float up — then by most recently modified note, path, and position in
+the note. Mentions of a single note always stay together. Notes never
+opened through the tag have no recorded usage and fall back to modification
+time.
+
 ## Preview
 
 The tag preview is built asynchronously and grouped by note:
@@ -73,7 +81,8 @@ require("paperwiki").tag_references("project")
 ```
 
 Shows every occurrence of the tag, with an aligned path, `line:column`, and
-the matching line. The built-in file preview shows the note at the match.
+the matching line, ordered as described under [Frecency](#frecency). The
+built-in file preview shows the note at the match.
 
 Picker actions:
 

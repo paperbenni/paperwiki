@@ -181,6 +181,11 @@ recently used tags rise and stale favourites fade.
 The tag list sorts by decayed usage. Note count breaks ties, then most
 recent use, then tag name.
 
+Opening a note from a tag's references list records usage for that
+(tag, note) pair, in the same state file and with the same decay. The
+references list sorts by the pair's decayed usage, then by note modification
+time, path, and position in the note, keeping a note's mentions together.
+
 The picker opens immediately and builds its index asynchronously in small
 slices, so Neovim stays responsive while it works. With `tags.cache` enabled
 (the default), notes whose stat fingerprint is unchanged are not read again;
@@ -195,7 +200,8 @@ and the matching tag highlighted. Reads are asynchronous and capped by the
 
 `require("paperwiki").tag_references(tag)` opens a picker with every
 occurrence of a tag. Entries show an aligned path, line:column, and the
-matching line. The standard fzf-lua file preview is used.
+matching line, ordered by (tag, note) frecency as described above. The
+standard fzf-lua file preview is used.
 
 Actions:
   <CR>       open the note at the match

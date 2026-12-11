@@ -33,7 +33,24 @@ function M.show(tag, index)
 	end
 	usage.record(tag)
 
+	-- Rank notes under this tag by (tag, note) frecency, then by modification
+	-- time, keeping every mention of a note together in document order.
+	local file_scores = {}
+	for file, used in pairs(usage.snapshot_tag_files(tag, os.time())) do
+		file_scores[file] = used.score
+	end
+
 	table.sort(entry.refs, function(a, b)
+		local a_score = file_scores[a.file] or 0
+		local b_score = file_scores[b.file] or 0
+		if a_score ~= b_score then
+			return a_score > b_score
+		end
+		local a_mtime = tonumber(entry.files[a.file]) or 0
+		local b_mtime = tonumber(entry.files[b.file]) or 0
+		if a_mtime ~= b_mtime then
+			return a_mtime > b_mtime
+		end
 		if a.file ~= b.file then
 			return a.file < b.file
 		end
@@ -102,8 +119,34 @@ function M.show(tag, index)
 		)
 	end
 
+	local ref_by_entry = {}
+	for i, row in ipairs(rows) do
+		ref_by_entry[entries[i]] = row.ref
+	end
+
 	local function wrap_action(action)
 		return function(selected, opts)
+			-- Record each deliberately opened note once for this tag.
+			local recorded, files = {}, {}
+			for _, item in ipairs(selected or {}) do
+				local file
+				local ref = ref_by_entry[item]
+				if ref then
+					file = ref.file
+				else
+					-- fzf returns lines with ANSI stripped, so the exact entry
+					-- may not match; recover the path from the hidden field.
+					local rel = (item:match("^([^\t]+)") or item):match("^(.-):%d+:%d+:")
+					if rel then
+						file = rel:sub(1, 1) == "/" and rel or root .. "/" .. rel
+					end
+				end
+				if file and not recorded[file] then
+					recorded[file] = true
+					files[#files + 1] = file
+				end
+			end
+			usage.record_files(tag, files)
 			local items = {}
 			for _, item in ipairs(selected or {}) do
 				items[#items + 1] = item:match("^([^\t]+)") or item

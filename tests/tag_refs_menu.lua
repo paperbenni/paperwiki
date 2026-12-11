@@ -16,6 +16,10 @@ end
 lines[30] = "#prompt do the thing"
 vim.fn.writefile(lines, root .. "/diary/2026-07-25.md")
 vim.fn.writefile({ "another #prompt here" }, root .. "/short.md")
+-- Same mtime, so the path tie-breaker keeps the historical order assertions.
+local stamp = 1700000000
+vim.uv.fs_utime(root .. "/diary/2026-07-25.md", stamp, stamp)
+vim.uv.fs_utime(root .. "/short.md", stamp, stamp)
 
 local fzf = require("fzf-lua")
 local fzf_exec = fzf.fzf_exec
